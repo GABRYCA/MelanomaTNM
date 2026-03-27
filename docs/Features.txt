@@ -1,0 +1,17 @@
+Gestione pazienti (mini database) con salvataggio pazienti, storico calcoli e modifica dati (potenzialmente tramite Firebase).
+
+Altra possibile feature potrebbe essere la spiegazione del risultato cioè far capire "come sono arrivato al risultato".
+Esempio
+T2a perché:
+- Breslow > 1 mm
+- ulcerazione assente
+
+N0 perché:
+- nessun linfonodo positivo
+
+M0 perché:
+- nessuna metastasi
+
+Altra feature ancora potrebbe essere quella di configurare il tutto come un "motore di regole configurabile", con rappresentazione TNM come tabelle o JSON.
+Separazione logica clinica vs UI in modo che uno lavora su UI e uno sul motore decisionale.
+Possibilità di supportare anche altri tumori tipo SCC (riusando il codice).

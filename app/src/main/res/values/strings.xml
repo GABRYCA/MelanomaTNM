@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">MelanomaTNM</string>
+    <string name="app_title">MelanomaTNM - Insubria P.D.D.M.</string>
+
+    <!-- Primary Parameters -->
+    <string name="title_primary_parameters">Parametri Primari (T)</string>
+    <string name="label_breslow">Spessore di Breslow (mm)</string>
+    <string name="placeholder_breslow">Es: 1.5</string>
+    <string name="label_ulceration">Ulcerazione presente</string>
+    <string name="title_nodal_parameters">Parametri Linfonodali (N)</string>
+    <string name="label_nodes_count">Numero Linfonodi Positivi</string>
+    <string name="label_pathological">Patologica</string>
+    <string name="label_clinical">Clinica</string>
+    <string name="label_in_transit">Metastasi in-transit / satelliti</string>
+
+    <string name="title_distant_metastasis">Metastasi a Distanza (M)</string>
+    <string name="label_distant_metastasis_present">Metastasi a distanza presenti</string>
+    <string name="label_metastasis_site">Sede metastasi:</string>
+    <string name="label_ldh_elevated">Livelli LDH elevati</string>
+
+    <string name="btn_calculate">CALCOLA STADIO</string>
+
+    <string name="title_result">RISULTATO AJCC v8</string>
+    <string name="label_stage">STADIO: %1$s</string>
+    <string name="label_tnm">TNM: %1$s %2$s %3$s</string>
+    <string name="label_follow_up">Follow-up: %1$s</string>
+
+    <string name="error_breslow_numeric">Inserire un valore numerico per lo spessore di Breslow.</string>
+    <string name="error_breslow_negative">Lo spessore di Breslow non può essere negativo.</string>
+    <string name="error_nodes_numeric">Inserire il numero di linfonodi positivi (0 se nessuno).</string>
+    <string name="error_nodes_negative">Il numero di linfonodi non può essere negativo.</string>
+    <string name="error_unexpected">Errore imprevisto</string>
+
+    <string name="fu_annual">Follow-up clinico annuale.</string>
+    <string name="fu_6months">Follow-up ogni 6 mesi per i primi 5 anni.</string>
+    <string name="fu_intensive">Follow-up intensivo (ogni 3-4 mesi) con ecografia linfonodale e TC.</string>
+    <string name="fu_systemic">Terapia sistemica (Immunoterapia/Target Therapy) e monitoraggio oncologico stretto.</string>
+    <string name="fu_multidisciplinary">Consulto multidisciplinare necessario.</string>
+    <string name="stage_indeterminate">Indeterminato</string>
+
+    <string name="site_skin">CUTE LONTANA</string>
+    <string name="site_lung">POLMONE</string>
+    <string name="site_visceral">VISCERALE</string>
+    <string name="site_snc">SNC</string>
+</resources>

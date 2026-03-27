@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">MelanomaTNM</string>
+    <string name="app_title">MelanomaTNM - Insubria P.D.D.M.</string>
+
+    <string name="title_primary_parameters">Primary Parameters (T)</string>
+    <string name="label_breslow">Breslow Thickness (mm)</string>
+    <string name="placeholder_breslow">Ex: 1.5</string>
+    <string name="label_ulceration">Ulceration present</string>
+
+    <string name="title_nodal_parameters">Nodal Parameters (N)</string>
+    <string name="label_nodes_count">Number of Positive Nodes</string>
+    <string name="label_pathological">Pathological</string>
+    <string name="label_clinical">Clinical</string>
+    <string name="label_in_transit">In-transit / satellite metastasis</string>
+
+    <string name="title_distant_metastasis">Distant Metastasis (M)</string>
+    <string name="label_distant_metastasis_present">Distant metastasis present</string>
+    <string name="label_metastasis_site">Metastasis site:</string>
+    <string name="label_ldh_elevated">Elevated LDH levels</string>
+
+    <string name="btn_calculate">CALCULATE STAGE</string>
+
+    <string name="title_result">AJCC v8 RESULT</string>
+    <string name="label_stage">STAGE: %1$s</string>
+    <string name="label_tnm">TNM: %1$s %2$s %3$s</string>
+    <string name="label_follow_up">Follow-up: %1$s</string>
+
+    <string name="error_breslow_numeric">Enter a numeric value for Breslow thickness.</string>
+    <string name="error_breslow_negative">Breslow thickness cannot be negative.</string>
+    <string name="error_nodes_numeric">Enter the number of positive nodes (0 if none).</string>
+    <string name="error_nodes_negative">Number of nodes cannot be negative.</string>
+    <string name="error_unexpected">Unexpected error</string>
+
+    <string name="fu_annual">Annual clinical follow-up.</string>
+    <string name="fu_6months">Follow-up every 6 months for the first 5 years.</string>
+    <string name="fu_intensive">Intensive follow-up (every 3-4 months) with nodal ultrasound and CT.</string>
+    <string name="fu_systemic">Systemic therapy (Immunotherapy/Target Therapy) and close oncological monitoring.</string>
+    <string name="fu_multidisciplinary">Multidisciplinary consultation required.</string>
+    <string name="stage_indeterminate">Indeterminate</string>
+
+    <string name="site_skin">DISTANT SKIN</string>
+    <string name="site_lung">LUNG</string>
+    <string name="site_visceral">VISCERAL</string>
+    <string name="site_snc">CNS</string>
+</resources>
