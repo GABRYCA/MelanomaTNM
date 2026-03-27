@@ -17,6 +17,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.google.firebase.Firebase
+import com.google.firebase.firestore.firestore
 import it.uninsubria.melanomatnm.model.*
 import it.uninsubria.melanomatnm.ui.theme.MelanomaTNMTheme
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
@@ -50,6 +52,7 @@ fun MelanomaScreen(viewModel: MelanomaViewModel = viewModel()) {
     val errorResId by viewModel.errorMessageResId.collectAsState()
     val scrollState = rememberScrollState()
     val chipScrollState = rememberScrollState()
+    val db = Firebase.firestore
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_title)) }) }

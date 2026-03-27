@@ -8,10 +8,10 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="PLACEHOLDER" />
-                  <option name="mobileSdkAppId" value="" />
-                  <option name="projectId" value="" />
-                  <option name="projectNumber" value="" />
+                  <option name="appId" value="it.uninsubria.melanomatnm" />
+                  <option name="mobileSdkAppId" value="1:22749561884:android:32cfccd000ab630f944bd9" />
+                  <option name="projectId" value="melanomatnm" />
+                  <option name="projectNumber" value="22749561884" />
                 </ConnectionSetting>
               </option>
               <option name="signal" value="SIGNAL_UNSPECIFIED" />
