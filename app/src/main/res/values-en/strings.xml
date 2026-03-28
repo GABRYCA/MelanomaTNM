@@ -6,8 +6,15 @@
     <string name="title_patient_info">Patient Information</string>
     <string name="label_name">First Name</string>
     <string name="label_surname">Last Name</string>
-    <string name="btn_save_patient">Save Patient</string>
-    <string name="btn_history">History</string>
+    <string name="btn_save_patient">Save Calculation</string>
+    <string name="btn_history">Patient History</string>
+    <string name="title_patients_list">Patients List</string>
+    <string name="title_patient_history">History: %1$s</string>
+    <string name="label_no_patients">No patients saved.</string>
+    <string name="label_no_history">No calculations for this patient.</string>
+    <string name="btn_back">Back</string>
+    <string name="btn_load">Load</string>
+    <string name="msg_saved_success">Successfully saved</string>
 
     <!-- Parameters -->
     <string name="title_primary_parameters">Primary Parameters (T)</string>
