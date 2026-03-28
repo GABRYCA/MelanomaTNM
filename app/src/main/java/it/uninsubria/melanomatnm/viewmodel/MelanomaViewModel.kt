@@ -27,6 +27,10 @@ class MelanomaViewModel : ViewModel() {
     private val _currentScreen = MutableStateFlow<Screen>(Screen.Calculator)
     val currentScreen: StateFlow<Screen> = _currentScreen.asStateFlow()
 
+    // Dark Mode State
+    private val _isDarkMode = MutableStateFlow(true)
+    val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
+
     // Stato (Calcolato)
     private val _stagingResult = MutableStateFlow<StagingResult?>(null)
     val stagingResult: StateFlow<StagingResult?> = _stagingResult.asStateFlow()
@@ -55,6 +59,10 @@ class MelanomaViewModel : ViewModel() {
 
     init {
         fetchPatients()
+    }
+
+    fun toggleDarkMode() {
+        _isDarkMode.value = !_isDarkMode.value
     }
 
     fun navigateTo(screen: Screen) {

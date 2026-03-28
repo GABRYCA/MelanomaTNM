@@ -4,27 +4,33 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import it.uninsubria.melanomatnm.model.*
 import it.uninsubria.melanomatnm.ui.theme.MelanomaTNMTheme
@@ -37,9 +43,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MelanomaTNMTheme {
+            val viewModel: MelanomaViewModel = viewModel()
+            val isDarkMode by viewModel.isDarkMode.collectAsState()
+            
+            MelanomaTNMTheme(darkTheme = isDarkMode) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    MainNavigation()
+                    MainNavigation(viewModel)
                 }
             }
         }
@@ -48,8 +57,9 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainNavigation(viewModel: MelanomaViewModel = viewModel()) {
+fun MainNavigation(viewModel: MelanomaViewModel) {
     val currentScreen by viewModel.currentScreen.collectAsState()
+    val isDarkMode by viewModel.isDarkMode.collectAsState()
     
     val successMsgId by viewModel.successMessageResId.collectAsState()
     val errorMsgId by viewModel.errorMessageResId.collectAsState()
@@ -58,39 +68,44 @@ fun MainNavigation(viewModel: MelanomaViewModel = viewModel()) {
     if (successMsgId != null) {
         AlertDialog(
             onDismissRequest = { viewModel.clearSuccess() },
-            title = { Text(stringResource(R.string.title_success)) },
+            title = { Text(stringResource(R.string.title_success), color = MaterialTheme.colorScheme.primary) },
             text = { Text(stringResource(successMsgId!!)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearSuccess() }) {
+                Button(onClick = { viewModel.clearSuccess() }) {
                     Text(stringResource(R.string.btn_ok))
                 }
-            }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(24.dp)
         )
     }
 
     if (errorMsgId != null) {
         AlertDialog(
             onDismissRequest = { viewModel.clearError() },
-            title = { Text(stringResource(R.string.title_error)) },
+            title = { Text(stringResource(R.string.title_error), color = MaterialTheme.colorScheme.error) },
             text = { Text(stringResource(errorMsgId!!)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.clearError() }) {
+                Button(onClick = { viewModel.clearError() }) {
                     Text(stringResource(R.string.btn_ok))
                 }
-            }
+            },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(24.dp)
         )
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            CenterAlignedTopAppBar(
                 title = {
                     Text(
                         when (currentScreen) {
                             is Screen.Calculator -> stringResource(R.string.app_title)
                             is Screen.PatientsList -> stringResource(R.string.title_patients_list)
                             is Screen.PatientHistory -> stringResource(R.string.title_patient_history, (currentScreen as Screen.PatientHistory).patient.surname)
-                        }
+                        },
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.5.sp)
                     )
                 },
                 navigationIcon = {
@@ -101,12 +116,21 @@ fun MainNavigation(viewModel: MelanomaViewModel = viewModel()) {
                         }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
+                    } else {
+                        // Dark Mode Toggle Button in the top left when on Calculator
+                        IconButton(onClick = { viewModel.toggleDarkMode() }) {
+                            Icon(
+                                imageVector = if (isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
+                                contentDescription = "Toggle Dark Mode",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 },
                 actions = {
                     if (currentScreen is Screen.Calculator) {
                         IconButton(onClick = { viewModel.navigateTo(Screen.PatientsList) }) {
-                            Icon(Icons.Default.History, contentDescription = "History")
+                            Icon(Icons.Default.History, contentDescription = "History", tint = MaterialTheme.colorScheme.primary)
                         }
                     } else if (currentScreen is Screen.PatientHistory) {
                         var showMenu by remember { mutableStateOf(false) }
@@ -126,11 +150,14 @@ fun MainNavigation(viewModel: MelanomaViewModel = viewModel()) {
                             }
                         }
                     }
-                }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color.Transparent
+                )
             )
         }
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
+        Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             when (val screen = currentScreen) {
                 is Screen.Calculator -> MelanomaCalculatorScreen(viewModel)
                 is Screen.PatientsList -> PatientsListScreen(viewModel)
@@ -169,112 +196,126 @@ fun MelanomaCalculatorScreen(viewModel: MelanomaViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(horizontal = 20.dp)
             .verticalScroll(scrollState),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        // Patient Info
-        Text(stringResource(R.string.title_patient_info), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { viewModel.patientName.value = it },
-                label = { Text(stringResource(R.string.label_name)) },
-                modifier = Modifier.weight(1f)
-            )
-            OutlinedTextField(
-                value = surname,
-                onValueChange = { viewModel.patientSurname.value = it },
-                label = { Text(stringResource(R.string.label_surname)) },
-                modifier = Modifier.weight(1f)
-            )
-        }
-
-        HorizontalDivider()
-
-        // T
-        Text(stringResource(R.string.title_primary_parameters), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        OutlinedTextField(
-            value = breslow,
-            onValueChange = { viewModel.breslowInput.value = it },
-            label = { Text(stringResource(R.string.label_breslow)) },
-            placeholder = { Text(stringResource(R.string.placeholder_breslow)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        Spacer(Modifier.height(8.dp))
+        
+        // Patient Info Section
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            isError = errorResId != null && (errorResId == R.string.error_breslow_numeric || errorResId == R.string.error_breslow_negative)
-        )
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(checked = ulcerazione, onCheckedChange = { viewModel.ulcerazioneInput.value = it })
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.label_ulceration))
-        }
-
-        HorizontalDivider()
-
-        // N
-        Text(stringResource(R.string.title_nodal_parameters), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        OutlinedTextField(
-            value = linfonodi,
-            onValueChange = { viewModel.linfonodiInput.value = it },
-            label = { Text(stringResource(R.string.label_nodes_count)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth(),
-            isError = errorResId != null && (errorResId == R.string.error_nodes_numeric || errorResId == R.string.error_nodes_negative)
-        )
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(selected = rilevazione == RilevazioneLinfonodi.PATOLOGICA, onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.PATOLOGICA })
-            Text(stringResource(R.string.label_pathological))
-            Spacer(Modifier.width(16.dp))
-            RadioButton(selected = rilevazione == RilevazioneLinfonodi.CLINICA, onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.CLINICA })
-            Text(stringResource(R.string.label_clinical))
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(checked = inTransit, onCheckedChange = { viewModel.inTransitInput.value = it })
-            Text(stringResource(R.string.label_in_transit))
-        }
-
-        HorizontalDivider()
-
-        // M
-        Text(stringResource(R.string.title_distant_metastasis), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(checked = metastasiDistanza, onCheckedChange = { viewModel.metastasiDistanzaInput.value = it })
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.label_distant_metastasis_present))
-        }
-
-        if (metastasiDistanza) {
-            Text(stringResource(R.string.label_metastasis_site), style = MaterialTheme.typography.bodySmall)
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(chipScrollState),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SedeMetastasi.entries.forEach { sede ->
-                    FilterChip(
-                        selected = sedeMetastasi == sede,
-                        onClick = { viewModel.sedeMetastasiInput.value = sede },
-                        label = { Text(stringResource(sede.toResId())) }
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+            shape = RoundedCornerShape(24.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.title_patient_info), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { viewModel.patientName.value = it },
+                        label = { Text(stringResource(R.string.label_name)) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    OutlinedTextField(
+                        value = surname,
+                        onValueChange = { viewModel.patientSurname.value = it },
+                        label = { Text(stringResource(R.string.label_surname)) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(16.dp)
                     )
                 }
             }
+        }
+
+        // T Section
+        SectionCard(title = stringResource(R.string.title_primary_parameters)) {
+            OutlinedTextField(
+                value = breslow,
+                onValueChange = { viewModel.breslowInput.value = it },
+                label = { Text(stringResource(R.string.label_breslow)) },
+                placeholder = { Text(stringResource(R.string.placeholder_breslow)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                Switch(checked = ulcerazione, onCheckedChange = { viewModel.ulcerazioneInput.value = it })
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.label_ulceration), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // N Section
+        SectionCard(title = stringResource(R.string.title_nodal_parameters)) {
+            OutlinedTextField(
+                value = linfonodi,
+                onValueChange = { viewModel.linfonodiInput.value = it },
+                label = { Text(stringResource(R.string.label_nodes_count)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            )
+            
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                FilterChip(
+                    selected = rilevazione == RilevazioneLinfonodi.PATOLOGICA,
+                    onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.PATOLOGICA },
+                    label = { Text(stringResource(R.string.label_pathological)) },
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                FilterChip(
+                    selected = rilevazione == RilevazioneLinfonodi.CLINICA,
+                    onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.CLINICA },
+                    label = { Text(stringResource(R.string.label_clinical)) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(checked = ldhElevato, onCheckedChange = { viewModel.ldhElevatoInput.value = it })
-                Text(stringResource(R.string.label_ldh_elevated))
+                Checkbox(checked = inTransit, onCheckedChange = { viewModel.inTransitInput.value = it })
+                Text(stringResource(R.string.label_in_transit), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // M Section
+        SectionCard(title = stringResource(R.string.title_distant_metastasis)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = metastasiDistanza, onCheckedChange = { viewModel.metastasiDistanzaInput.value = it })
+                Spacer(Modifier.width(12.dp))
+                Text(stringResource(R.string.label_distant_metastasis_present))
+            }
+
+            if (metastasiDistanza) {
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(chipScrollState),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SedeMetastasi.entries.forEach { sede ->
+                        FilterChip(
+                            selected = sedeMetastasi == sede,
+                            onClick = { viewModel.sedeMetastasiInput.value = sede },
+                            label = { Text(stringResource(sede.toResId())) }
+                        )
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = ldhElevato, onCheckedChange = { viewModel.ldhElevatoInput.value = it })
+                    Text(stringResource(R.string.label_ldh_elevated))
+                }
             }
         }
 
         Button(
             onClick = { viewModel.calcolaStadio() },
-            modifier = Modifier.fillMaxWidth().height(56.dp)
+            modifier = Modifier.fillMaxWidth().height(64.dp),
+            shape = RoundedCornerShape(20.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp)
         ) {
-            Text(stringResource(R.string.btn_calculate))
-        }
-
-        errorResId?.let { resId ->
-            Text(stringResource(resId), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) 
+            Text(stringResource(R.string.btn_calculate), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
         }
 
         result?.let { res ->
@@ -282,14 +323,29 @@ fun MelanomaCalculatorScreen(viewModel: MelanomaViewModel) {
             
             Button(
                 onClick = { viewModel.salvaPaziente() },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+                shape = RoundedCornerShape(20.dp)
             ) {
-                Text(stringResource(R.string.btn_save_patient))
+                Text(stringResource(R.string.btn_save_patient), fontWeight = FontWeight.SemiBold)
             }
         }
         
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(40.dp))
+    }
+}
+
+@Composable
+fun SectionCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.2f)),
+        shape = RoundedCornerShape(24.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            content()
+        }
     }
 }
 
@@ -299,18 +355,26 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
 
     if (patients.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.label_no_patients))
+            Text(stringResource(R.string.label_no_patients), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     } else {
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
             items(patients) { patient ->
-                ListItem(
-                    headlineContent = { Text("${patient.surname} ${patient.name}") },
-                    supportingContent = { Text(stringResource(R.string.label_stage, patient.history.lastOrNull()?.result?.stadioComplessivo ?: "-")) },
-                    trailingContent = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, modifier = Modifier.size(16.dp)) }, // Small arrow or similar
-                    modifier = Modifier.clickable { viewModel.navigateTo(Screen.PatientHistory(patient)) }
-                )
-                HorizontalDivider()
+                Card(
+                    onClick = { viewModel.navigateTo(Screen.PatientHistory(patient)) },
+                    shape = RoundedCornerShape(20.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                ) {
+                    ListItem(
+                        headlineContent = { Text("${patient.surname} ${patient.name}", fontWeight = FontWeight.Bold) },
+                        supportingContent = { Text(stringResource(R.string.label_stage, patient.history.lastOrNull()?.result?.stadioComplessivo ?: "-")) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent)
+                    )
+                }
             }
         }
     }
@@ -318,49 +382,59 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
 
 @Composable
 fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
-    val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+    val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault())
 
     if (patient.history.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.label_no_history))
         }
     } else {
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
             items(patient.history.sortedByDescending { it.timestamp }) { record ->
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+                    Column(modifier = Modifier.padding(20.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(dateFormat.format(record.timestamp), style = MaterialTheme.typography.labelMedium)
+                            Text(dateFormat.format(record.timestamp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                             IconButton(onClick = { viewModel.deleteRecord(patient, record) }) {
-                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f))
                             }
                         }
+                        
+                        Spacer(Modifier.height(8.dp))
                         
                         val stageDisplay = record.result.stadioComplessivoResId?.let { stringResource(it) } ?: record.result.stadioComplessivo ?: "-"
                         Text(
                             stringResource(R.string.label_stage, stageDisplay),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.secondary
                         )
 
                         Text(
                             stringResource(R.string.label_tnm, record.result.categoriaT, record.result.categoriaN, record.result.categoriaM),
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyLarge
                         )
-                        Spacer(Modifier.height(8.dp))
+                        
+                        Spacer(Modifier.height(16.dp))
+                        
                         Button(
                             onClick = { viewModel.loadRecord(record, patient) },
-                            modifier = Modifier.align(Alignment.End),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp)
                         ) {
-                            Text(stringResource(R.string.btn_load), style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.btn_load))
                         }
                     }
                 }
@@ -373,48 +447,68 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
 fun ResultDisplay(res: StagingResult) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.9f))
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.title_result), style = MaterialTheme.typography.labelLarge)
+        Column(modifier = Modifier.padding(24.dp)) {
+            Text(stringResource(R.string.title_result), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
             Text(
                 stringResource(R.string.label_stage, res.stadioComplessivoResId?.let { stringResource(it) } ?: res.stadioComplessivo ?: ""),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
-            Spacer(Modifier.height(4.dp))
             Text(
                 stringResource(R.string.label_tnm, res.categoriaT, res.categoriaN, res.categoriaM),
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)
             )
             
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
             
             Text(
                 stringResource(R.string.title_explanation),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
             
-            // Spiegazione
-            res.explanationT.forEach { resId ->
-                Text("• ${res.categoriaT}: ${stringResource(resId)}", style = MaterialTheme.typography.bodySmall)
-            }
-            res.explanationN.forEach { resId ->
-                Text("• ${res.categoriaN}: ${stringResource(resId)}", style = MaterialTheme.typography.bodySmall)
-            }
-            res.explanationM.forEach { resId ->
-                Text("• ${res.categoriaM}: ${stringResource(resId)}", style = MaterialTheme.typography.bodySmall)
+            Spacer(Modifier.height(8.dp))
+            
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                res.explanationT.forEach { resId ->
+                    ExplanationItem(res.categoriaT, stringResource(resId))
+                }
+                res.explanationN.forEach { resId ->
+                    ExplanationItem(res.categoriaN, stringResource(resId))
+                }
+                res.explanationM.forEach { resId ->
+                    ExplanationItem(res.categoriaM, stringResource(resId))
+                }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp), color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.2f))
 
             val followUpText = res.followUpResId?.let { stringResource(it) } ?: ""
             Text(
                 stringResource(R.string.label_follow_up, followUpText),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
             )
         }
+    }
+}
+
+@Composable
+fun ExplanationItem(category: String, text: String) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        Text("• ", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text(
+            text = "$category: $text",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+        )
     }
 }
 
