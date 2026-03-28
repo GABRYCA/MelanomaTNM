@@ -17,8 +17,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.google.firebase.Firebase
-import com.google.firebase.firestore.firestore
 import it.uninsubria.melanomatnm.model.*
 import it.uninsubria.melanomatnm.ui.theme.MelanomaTNMTheme
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
@@ -48,11 +46,13 @@ fun MelanomaScreen(viewModel: MelanomaViewModel = viewModel()) {
     var sedeMetastasi by remember { mutableStateOf(SedeMetastasi.CUTE_LONTANA) }
     var ldhElevato by remember { mutableStateOf(false) }
 
+    val name by viewModel.patientName.collectAsState()
+    val surname by viewModel.patientSurname.collectAsState()
+
     val result by viewModel.stagingResult.collectAsState()
     val errorResId by viewModel.errorMessageResId.collectAsState()
     val scrollState = rememberScrollState()
     val chipScrollState = rememberScrollState()
-    val db = Firebase.firestore
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_title)) }) }
@@ -65,6 +65,29 @@ fun MelanomaScreen(viewModel: MelanomaViewModel = viewModel()) {
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Informazioni paziente
+            Text(
+                stringResource(R.string.title_patient_info),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { viewModel.patientName.value = it },
+                    label = { Text(stringResource(R.string.label_name)) },
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedTextField(
+                    value = surname,
+                    onValueChange = { viewModel.patientSurname.value = it },
+                    label = { Text(stringResource(R.string.label_surname)) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            HorizontalDivider()
+
             Text(
                 stringResource(R.string.title_primary_parameters),
                 style = MaterialTheme.typography.titleMedium,
@@ -166,7 +189,17 @@ fun MelanomaScreen(viewModel: MelanomaViewModel = viewModel()) {
 
             result?.let { res ->
                 ResultDisplay(res)
+                
+                Button(
+                    onClick = { viewModel.salvaPaziente() },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                ) {
+                    Text(stringResource(R.string.btn_save_patient))
+                }
             }
+            
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
@@ -189,8 +222,31 @@ fun ResultDisplay(res: StagingResult) {
                 stringResource(R.string.label_tnm, res.categoriaT, res.categoriaN, res.categoriaM),
                 style = MaterialTheme.typography.titleMedium
             )
+            
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-            val followUpText = res.followUpResId?.let { stringResource(it) } ?: res.followUpConsigliato ?: ""
+            
+            Text(
+                stringResource(R.string.title_explanation),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold
+            )
+            
+            // T
+            res.explanationT.forEach { resId ->
+                Text("• ${res.categoriaT}: ${stringResource(resId)}", style = MaterialTheme.typography.bodySmall)
+            }
+            // N
+            res.explanationN.forEach { resId ->
+                Text("• ${res.categoriaN}: ${stringResource(resId)}", style = MaterialTheme.typography.bodySmall)
+            }
+            // M
+            res.explanationM.forEach { resId ->
+                Text("• ${res.categoriaM}: ${stringResource(resId)}", style = MaterialTheme.typography.bodySmall)
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            val followUpText = res.followUpResId?.let { stringResource(it) } ?: ""
             Text(
                 stringResource(R.string.label_follow_up, followUpText),
                 style = MaterialTheme.typography.bodyMedium

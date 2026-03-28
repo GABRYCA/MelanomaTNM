@@ -1,19 +1,30 @@
 package it.uninsubria.melanomatnm.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.firebase.firestore.FirebaseFirestore
 import it.uninsubria.melanomatnm.R
 import it.uninsubria.melanomatnm.model.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import java.util.Date
+import java.util.UUID
 
 class MelanomaViewModel : ViewModel() {
+
+    private val db = FirebaseFirestore.getInstance()
 
     private val _stagingResult = MutableStateFlow<StagingResult?>(null)
     val stagingResult: StateFlow<StagingResult?> = _stagingResult.asStateFlow()
 
     private val _errorMessageResId = MutableStateFlow<Int?>(null)
     val errorMessageResId: StateFlow<Int?> = _errorMessageResId.asStateFlow()
+
+    // Informazioni paziente
+    val patientName = MutableStateFlow("")
+    val patientSurname = MutableStateFlow("")
 
     fun calcolaStadio(
         breslowStr: String,
@@ -56,7 +67,8 @@ class MelanomaViewModel : ViewModel() {
                 inTransit, metastasiDistanza, if (metastasiDistanza) sede else null, ldh
             )
             
-            _stagingResult.value = calcolaAJCC8(input)
+            // StagingEngine
+            _stagingResult.value = StagingEngine.calculateMelanomaAJCC8(input)
             _errorMessageResId.value = null
         } catch (e: Exception) {
             _errorMessageResId.value = R.string.error_unexpected
@@ -64,74 +76,43 @@ class MelanomaViewModel : ViewModel() {
         }
     }
 
-    private fun calcolaAJCC8(input: MelanomaInput): StagingResult {
-        // --- CATEGORIA T (AJCC 8) ---
-        val t = when {
-            input.breslowMm == 0.0 -> "Tis"
-            input.breslowMm < 0.8 -> if (input.ulcerazione) "T1b" else "T1a"
-            input.breslowMm <= 1.0 -> "T1b"
-            input.breslowMm <= 2.0 -> if (input.ulcerazione) "T2b" else "T2a"
-            input.breslowMm <= 4.0 -> if (input.ulcerazione) "T3b" else "T3a"
-            else -> if (input.ulcerazione) "T4b" else "T4a"
+    fun salvaPaziente() {
+        val currentResult = _stagingResult.value
+        val name = patientName.value
+        val surname = patientSurname.value
+
+        if (name.isBlank() || surname.isBlank()) {
+            _errorMessageResId.value = R.string.error_patient_name
+            return
         }
 
-        // CATEGORIA N
-        val n = when (input.linfonodiPositivi) {
-            0 -> if (input.metastasiInTransit) "N1c" else "N0"
-            1 -> if (input.metastasiInTransit) "N2c" else (if (input.rilevazioneLinfonodale == RilevazioneLinfonodi.PATOLOGICA) "N1a" else "N1b")
-            in 2..3 -> if (input.metastasiInTransit) "N3" else (if (input.rilevazioneLinfonodale == RilevazioneLinfonodi.PATOLOGICA) "N2a" else "N2b")
-            else -> "N3"
-        }
+        if (currentResult == null) return
 
-        // CATEGORIA M
-        val m = if (!input.metastasiDistanza) "M0" else {
-            val suffix = when (input.sedeMetastasi) {
-                SedeMetastasi.CUTE_LONTANA -> "1a"
-                SedeMetastasi.POLMONE -> "1b"
-                SedeMetastasi.VISCERALE -> "1c"
-                SedeMetastasi.SNC -> "1d"
-                null -> ""
-            }
-            val ldhSuffix = if (input.ldhElevato) "(1)" else "(0)"
-            "M$suffix$ldhSuffix"
-        }
+        viewModelScope.launch {
+            val patientId = UUID.randomUUID().toString()
+            val recordId = UUID.randomUUID().toString()
+            
+            val record = StagingRecord(
+                id = recordId,
+                timestamp = Date(),
+                input = MelanomaInput(),
+                result = currentResult
+            )
 
-        // STADIO COMPLESSIVO
-        var stadioResId: Int? = null
-        val stadio = when {
-            input.metastasiDistanza -> "IV"
-            n != "N0" -> {
-                if (n == "N3" || t.startsWith("T4")) "IIID"
-                else if (n.startsWith("N2") || t.startsWith("T3")) "IIIC"
-                else "IIIA/B"
-            }
-            t == "Tis" -> "0"
-            t == "T1a" -> "IA"
-            t == "T1b" || t == "T2a" -> "IB"
-            t == "T2b" || t == "T3a" -> "IIA"
-            t == "T3b" || t == "T4a" -> "IIB"
-            t == "T4b" -> "IIC"
-            else -> {
-                stadioResId = R.string.stage_indeterminate
-                null
-            }
-        }
+            val patient = Patient(
+                id = patientId,
+                name = name,
+                surname = surname,
+                history = listOf(record)
+            )
 
-        val followUpResId = when (stadio) {
-            "0", "IA" -> R.string.fu_annual
-            "IB", "IIA", "IIB", "IIC" -> R.string.fu_6months
-            "IIIA/B", "IIIC", "IIID" -> R.string.fu_intensive
-            "IV" -> R.string.fu_systemic
-            else -> R.string.fu_multidisciplinary
+            db.collection("patients").document(patientId).set(patient)
+                .addOnSuccessListener {
+                    // TODO: Logica salvataggio/successo e/o popop/toast
+                }
+                .addOnFailureListener {
+                    _errorMessageResId.value = R.string.error_unexpected
+                }
         }
-
-        return StagingResult(
-            categoriaT = t,
-            categoriaN = n,
-            categoriaM = m,
-            stadioComplessivo = stadio,
-            stadioComplessivoResId = stadioResId,
-            followUpResId = followUpResId
-        )
     }
 }

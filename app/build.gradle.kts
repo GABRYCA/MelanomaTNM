@@ -4,6 +4,12 @@ plugins {
     alias(libs.plugins.google.gms.google.services)
 }
 
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-XXLanguage:+PropertyParamAnnotationDefaultTargetMode")
+    }
+}
+
 android {
     namespace = "it.uninsubria.melanomatnm"
     compileSdk {

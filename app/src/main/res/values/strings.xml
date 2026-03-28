@@ -2,7 +2,14 @@
     <string name="app_name">MelanomaTNM</string>
     <string name="app_title">MelanomaTNM - Insubria P.D.D.M.</string>
 
-    <!-- Primary Parameters -->
+    <!-- Paziente -->
+    <string name="title_patient_info">Informazioni Paziente</string>
+    <string name="label_name">Nome</string>
+    <string name="label_surname">Cognome</string>
+    <string name="btn_save_patient">Salva Paziente</string>
+    <string name="btn_history">Storico</string>
+
+    <!-- Parametri -->
     <string name="title_primary_parameters">Parametri Primari (T)</string>
     <string name="label_breslow">Spessore di Breslow (mm)</string>
     <string name="placeholder_breslow">Es: 1.5</string>
@@ -24,12 +31,14 @@
     <string name="label_stage">STADIO: %1$s</string>
     <string name="label_tnm">TNM: %1$s %2$s %3$s</string>
     <string name="label_follow_up">Follow-up: %1$s</string>
+    <string name="title_explanation">Spiegazione Risultato</string>
 
     <string name="error_breslow_numeric">Inserire un valore numerico per lo spessore di Breslow.</string>
     <string name="error_breslow_negative">Lo spessore di Breslow non può essere negativo.</string>
     <string name="error_nodes_numeric">Inserire il numero di linfonodi positivi (0 se nessuno).</string>
     <string name="error_nodes_negative">Il numero di linfonodi non può essere negativo.</string>
     <string name="error_unexpected">Errore imprevisto</string>
+    <string name="error_patient_name">Inserire nome e cognome del paziente.</string>
 
     <string name="fu_annual">Follow-up clinico annuale.</string>
     <string name="fu_6months">Follow-up ogni 6 mesi per i primi 5 anni.</string>
@@ -42,4 +51,32 @@
     <string name="site_lung">POLMONE</string>
     <string name="site_visceral">VISCERALE</string>
     <string name="site_snc">SNC</string>
+
+    <!-- Spiegazioni -->
+    <string name="exp_t_tis">Melanoma in situ</string>
+    <string name="exp_t_1a">Spessore &lt; 0.8 mm, senza ulcerazione</string>
+    <string name="exp_t_1b">Spessore &lt; 0.8 mm con ulcerazione, o 0.8-1.0 mm</string>
+    <string name="exp_t_2a">Spessore 1.0-2.0 mm, senza ulcerazione</string>
+    <string name="exp_t_2b">Spessore 1.0-2.0 mm, con ulcerazione</string>
+    <string name="exp_t_3a">Spessore 2.0-4.0 mm, senza ulcerazione</string>
+    <string name="exp_t_3b">Spessore 2.0-4.0 mm, con ulcerazione</string>
+    <string name="exp_t_4a">Spessore &gt; 4.0 mm, senza ulcerazione</string>
+    <string name="exp_t_4b">Spessore &gt; 4.0 mm, con ulcerazione</string>
+
+    <string name="exp_n_0">Nessun linfonodo coinvolto</string>
+    <string name="exp_n_1a">1 linfonodo positivo (rilevazione patologica)</string>
+    <string name="exp_n_1b">1 linfonodo positivo (rilevazione clinica)</string>
+    <string name="exp_n_1c">Metastasi in-transit/satelliti, nessun linfonodo</string>
+    <string name="exp_n_2a">2-3 linfonodi positivi (rilevazione patologica)</string>
+    <string name="exp_n_2b">2-3 linfonodi positivi (rilevazione clinica)</string>
+    <string name="exp_n_2c">1-3 linfonodi positivi E metastasi in-transit/satelliti</string>
+    <string name="exp_n_3">4+ linfonodi positivi, o mummificati, o coinvolgimento massivo</string>
+
+    <string name="exp_m_0">Nessuna metastasi a distanza</string>
+    <string name="exp_m_1a">Metastasi a distanza: cute, sottocute, linfonodi distanti</string>
+    <string name="exp_m_1b">Metastasi a distanza: polmone</string>
+    <string name="exp_m_1c">Metastasi a distanza: altri siti viscerali</string>
+    <string name="exp_m_1d">Metastasi a distanza: SNC</string>
+    <string name="exp_m_ldh0">LDH normale</string>
+    <string name="exp_m_ldh1">LDH elevato</string>
 </resources>
