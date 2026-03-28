@@ -14,7 +14,24 @@
     <string name="label_no_history">No calculations for this patient.</string>
     <string name="btn_back">Back</string>
     <string name="btn_load">Load</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_ok">OK</string>
+
+    <!-- Dialog Titles -->
+    <string name="title_success">Operation completed</string>
+    <string name="title_error">Attention</string>
+
+    <!-- Success/Error Messages -->
     <string name="msg_saved_success">Successfully saved</string>
+    <string name="msg_updated_success">Patient successfully updated</string>
+    <string name="msg_deleted_success">Deletion completed</string>
+    <string name="error_breslow_numeric">Enter a numeric value for Breslow thickness.</string>
+    <string name="error_breslow_negative">Breslow thickness cannot be negative.</string>
+    <string name="error_nodes_numeric">Enter the number of positive nodes (0 if none).</string>
+    <string name="error_nodes_negative">Number of nodes cannot be negative.</string>
+    <string name="error_unexpected">Unexpected error</string>
+    <string name="error_patient_name">Enter patient name and surname.</string>
+    <string name="error_delete_failed">Cannot delete item</string>
 
     <!-- Parameters -->
     <string name="title_primary_parameters">Primary Parameters (T)</string>
@@ -39,13 +56,6 @@
     <string name="label_tnm">TNM: %1$s %2$s %3$s</string>
     <string name="label_follow_up">Follow-up: %1$s</string>
     <string name="title_explanation">Result Explanation</string>
-
-    <string name="error_breslow_numeric">Enter a numeric value for Breslow thickness.</string>
-    <string name="error_breslow_negative">Breslow thickness cannot be negative.</string>
-    <string name="error_nodes_numeric">Enter the number of positive nodes (0 if none).</string>
-    <string name="error_nodes_negative">Number of nodes cannot be negative.</string>
-    <string name="error_unexpected">Unexpected error</string>
-    <string name="error_patient_name">Enter patient name and surname.</string>
 
     <string name="fu_annual">Annual clinical follow-up.</string>
     <string name="fu_6months">Follow-up every 6 months for the first 5 years.</string>

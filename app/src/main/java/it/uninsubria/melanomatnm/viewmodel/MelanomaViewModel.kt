@@ -120,8 +120,8 @@ class MelanomaViewModel : ViewModel() {
 
     fun salvaPaziente() {
         val currentResult = _stagingResult.value
-        val name = patientName.value
-        val surname = patientSurname.value
+        val name = patientName.value.trim()
+        val surname = patientSurname.value.trim()
 
         if (name.isBlank() || surname.isBlank()) {
             _errorMessageResId.value = R.string.error_patient_name
@@ -165,18 +165,55 @@ class MelanomaViewModel : ViewModel() {
                         history = listOf(record)
                     )
                     db.collection("patients").document(patientId).set(newPatient).await()
+                    _successMessageResId.value = R.string.msg_saved_success
                 } else {
                     val doc = query.documents.first()
                     val existingPatient = doc.toObject(Patient::class.java)!!
                     val updatedHistory = existingPatient.history + record
                     db.collection("patients").document(existingPatient.id)
                         .update("history", updatedHistory).await()
+                    _successMessageResId.value = R.string.msg_updated_success
                 }
 
-                _successMessageResId.value = R.string.msg_saved_success
                 fetchPatients()
             } catch (e: Exception) {
                 _errorMessageResId.value = R.string.error_unexpected
+            }
+        }
+    }
+
+    fun deletePatient(patient: Patient) {
+        viewModelScope.launch {
+            try {
+                db.collection("patients").document(patient.id).delete().await()
+                _successMessageResId.value = R.string.msg_deleted_success
+                fetchPatients()
+                if (_currentScreen.value is Screen.PatientHistory) {
+                    navigateTo(Screen.PatientsList)
+                }
+            } catch (e: Exception) {
+                _errorMessageResId.value = R.string.error_delete_failed
+            }
+        }
+    }
+
+    fun deleteRecord(patient: Patient, record: StagingRecord) {
+        viewModelScope.launch {
+            try {
+                val updatedHistory = patient.history.filter { it.id != record.id }
+                db.collection("patients").document(patient.id)
+                    .update("history", updatedHistory).await()
+                
+                // Aggiorna lo stato locale per riflettere il cambiamento nella UI dello storico
+                val updatedPatient = patient.copy(history = updatedHistory)
+                if (_currentScreen.value is Screen.PatientHistory) {
+                    _currentScreen.value = Screen.PatientHistory(updatedPatient)
+                }
+                
+                _successMessageResId.value = R.string.msg_deleted_success
+                fetchPatients()
+            } catch (e: Exception) {
+                _errorMessageResId.value = R.string.error_delete_failed
             }
         }
     }

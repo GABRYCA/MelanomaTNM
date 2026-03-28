@@ -14,7 +14,24 @@
     <string name="label_no_history">Nessun calcolo per questo paziente.</string>
     <string name="btn_back">Indietro</string>
     <string name="btn_load">Carica</string>
+    <string name="btn_delete">Elimina</string>
+    <string name="btn_ok">OK</string>
+
+    <!-- Titoli Dialog -->
+    <string name="title_success">Operazione completata</string>
+    <string name="title_error">Attenzione</string>
+
+    <!-- Messaggi Successo/Errore -->
     <string name="msg_saved_success">Salvataggio completato con successo</string>
+    <string name="msg_updated_success">Paziente aggiornato con successo</string>
+    <string name="msg_deleted_success">Eliminazione completata</string>
+    <string name="error_breslow_numeric">Inserire un valore numerico per lo spessore di Breslow.</string>
+    <string name="error_breslow_negative">Lo spessore di Breslow non può essere negativo.</string>
+    <string name="error_nodes_numeric">Inserire il numero di linfonodi positivi (0 se nessuno).</string>
+    <string name="error_nodes_negative">Il numero di linfonodi non può essere negativo.</string>
+    <string name="error_unexpected">Errore imprevisto</string>
+    <string name="error_patient_name">Inserire nome e cognome del paziente.</string>
+    <string name="error_delete_failed">Impossibile eliminare l\'elemento</string>
 
     <!-- Parametri -->
     <string name="title_primary_parameters">Parametri Primari (T)</string>
@@ -39,13 +56,6 @@
     <string name="label_tnm">TNM: %1$s %2$s %3$s</string>
     <string name="label_follow_up">Follow-up: %1$s</string>
     <string name="title_explanation">Spiegazione Risultato</string>
-
-    <string name="error_breslow_numeric">Inserire un valore numerico per lo spessore di Breslow.</string>
-    <string name="error_breslow_negative">Lo spessore di Breslow non può essere negativo.</string>
-    <string name="error_nodes_numeric">Inserire il numero di linfonodi positivi (0 se nessuno).</string>
-    <string name="error_nodes_negative">Il numero di linfonodi non può essere negativo.</string>
-    <string name="error_unexpected">Errore imprevisto</string>
-    <string name="error_patient_name">Inserire nome e cognome del paziente.</string>
 
     <string name="fu_annual">Follow-up clinico annuale.</string>
     <string name="fu_6months">Follow-up ogni 6 mesi per i primi 5 anni.</string>

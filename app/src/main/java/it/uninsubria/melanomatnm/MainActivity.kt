@@ -1,7 +1,6 @@
 package it.uninsubria.melanomatnm
 
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -15,12 +14,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,14 +50,35 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun MainNavigation(viewModel: MelanomaViewModel = viewModel()) {
     val currentScreen by viewModel.currentScreen.collectAsState()
-    val context = LocalContext.current
-    val successMsg by viewModel.successMessageResId.collectAsState()
     
-    LaunchedEffect(successMsg) {
-        successMsg?.let {
-            Toast.makeText(context, context.getString(it), Toast.LENGTH_SHORT).show()
-            viewModel.clearSuccess()
-        }
+    val successMsgId by viewModel.successMessageResId.collectAsState()
+    val errorMsgId by viewModel.errorMessageResId.collectAsState()
+    
+    // Dialog management
+    if (successMsgId != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearSuccess() },
+            title = { Text(stringResource(R.string.title_success)) },
+            text = { Text(stringResource(successMsgId!!)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearSuccess() }) {
+                    Text(stringResource(R.string.btn_ok))
+                }
+            }
+        )
+    }
+
+    if (errorMsgId != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.clearError() },
+            title = { Text(stringResource(R.string.title_error)) },
+            text = { Text(stringResource(errorMsgId!!)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.clearError() }) {
+                    Text(stringResource(R.string.btn_ok))
+                }
+            }
+        )
     }
 
     Scaffold(
@@ -86,6 +107,23 @@ fun MainNavigation(viewModel: MelanomaViewModel = viewModel()) {
                     if (currentScreen is Screen.Calculator) {
                         IconButton(onClick = { viewModel.navigateTo(Screen.PatientsList) }) {
                             Icon(Icons.Default.History, contentDescription = "History")
+                        }
+                    } else if (currentScreen is Screen.PatientHistory) {
+                        var showMenu by remember { mutableStateOf(false) }
+                        Box {
+                            IconButton(onClick = { showMenu = true }) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "Options")
+                            }
+                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.btn_delete)) },
+                                    leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) },
+                                    onClick = {
+                                        showMenu = false
+                                        viewModel.deletePatient((currentScreen as Screen.PatientHistory).patient)
+                                    }
+                                )
+                            }
                         }
                     }
                 }
@@ -300,12 +338,18 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(dateFormat.format(record.timestamp), style = MaterialTheme.typography.labelMedium)
-                            Text(
-                                stringResource(R.string.label_stage, record.result.stadioComplessivo ?: "-"),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
+                            IconButton(onClick = { viewModel.deleteRecord(patient, record) }) {
+                                Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(20.dp))
+                            }
                         }
+                        
+                        val stageDisplay = record.result.stadioComplessivoResId?.let { stringResource(it) } ?: record.result.stadioComplessivo ?: "-"
+                        Text(
+                            stringResource(R.string.label_stage, stageDisplay),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+
                         Text(
                             stringResource(R.string.label_tnm, record.result.categoriaT, record.result.categoriaN, record.result.categoriaM),
                             style = MaterialTheme.typography.bodyMedium
