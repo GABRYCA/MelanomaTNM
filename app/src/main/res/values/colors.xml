@@ -1,10 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <!-- Palette Quantum Medical Dark -->
+    <color name="background_start">#080C10</color>
+    <color name="background_end">#121D29</color>
+    <color name="glass_surface">#CC1C2533</color>
+    <color name="glass_border">#33FFFFFF</color>
+
+    <color name="accent_primary">#47A1FF</color>
+    <color name="accent_secondary">#79C0FF</color>
+    <color name="accent_tertiary">#BC8CFF</color>
+
+    <color name="text_primary">#F0F6FC</color>
+    <color name="text_secondary">#8B949E</color>
+
+    <!-- Colori Funzionali -->
+    <color name="success_glow">#238636</color>
+    <color name="error_glow">#DA3633</color>
+
+    <!-- Material 3 Dark Palette -->
+    <color name="dark_primary">#47A1FF</color>
+    <color name="dark_on_primary">#001D3D</color>
+    <color name="dark_primary_container">#004A99</color>
+    <color name="dark_on_primary_container">#D1E4FF</color>
+
+    <color name="dark_secondary">#79C0FF</color>
+    <color name="dark_on_secondary">#003354</color>
+    <color name="dark_secondary_container">#004C6D</color>
+    <color name="dark_on_secondary_container">#C2E8FF</color>
+
+    <!-- Mancanti precedentemente -->
+    <color name="dark_background">#080C10</color>
+    <color name="dark_surface">#1C2533</color>
+    <color name="dark_on_background">#F0F6FC</color>
+    <color name="dark_on_surface">#F0F6FC</color>
+
+    <color name="dark_error">#FFB4AB</color>
+    <color name="dark_on_error">#690005</color>
+
+    <!-- Material 3 Light Palette -->
+    <color name="light_primary">#0061A4</color>
+    <color name="light_on_primary">#FFFFFF</color>
+    <color name="light_primary_container">#D1E4FF</color>
+    <color name="light_on_primary_container">#001D36</color>
+
+    <color name="light_secondary">#535F70</color>
+    <color name="light_on_secondary">#FFFFFF</color>
+    <color name="light_secondary_container">#D7E3F7</color>
+    <color name="light_on_secondary_container">#101C2B</color>
+
+    <color name="light_background">#F8F9FA</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_on_surface">#191C1E</color>
+    <color name="light_on_background">#191C1E</color>
+
+    <color name="light_error">#BA1A1A</color>
+    <color name="light_on_error">#FFFFFF</color>
+
+    <!-- Standard Colors -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 </resources>

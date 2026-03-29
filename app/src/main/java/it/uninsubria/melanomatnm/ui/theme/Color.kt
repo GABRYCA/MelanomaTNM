@@ -1,45 +1,60 @@
 package it.uninsubria.melanomatnm.ui.theme
 
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.colorResource
+import it.uninsubria.melanomatnm.R
 
-// Palette Medica Dark Moderna - "Deep Ocean & Slate"
-val DeepBlueBackground = Color(0xFF0B1117)
-val CardSurface = Color(0xFF161B22)
-val MedicalBlue = Color(0xFF58A6FF)
-val MedicalSlate = Color(0xFF30363D) // Grigio ardesia scuro per elementi secondari
-val CriticalRed = Color(0xFFF85149)
-val SubtleGrey = Color(0xFF8B949E)
+// Definizioni dei colori caricate da XML (colors.xml)
 
-// Material 3 Dark Colors
-val DarkPrimary = Color(0xFF58A6FF)
-val DarkOnPrimary = Color(0xFF003366)
-val DarkPrimaryContainer = Color(0xFF004A99)
-val DarkOnPrimaryContainer = Color(0xFFD1E4FF)
+val BackgroundStart @Composable get() = colorResource(R.color.background_start)
+val BackgroundEnd @Composable get() = colorResource(R.color.background_end)
+val GlassSurface @Composable get() = colorResource(R.color.glass_surface)
+val GlassBorder @Composable get() = colorResource(R.color.glass_border)
 
-val DarkSecondary = Color(0xFF8B949E)
-val DarkOnSecondary = Color(0xFF0D1117)
-val DarkSecondaryContainer = Color(0xFF30363D)
-val DarkOnSecondaryContainer = Color(0xFFC9D1D9)
+val AccentPrimary @Composable get() = colorResource(R.color.accent_primary)
+val AccentSecondary @Composable get() = colorResource(R.color.accent_secondary)
+val AccentTertiary @Composable get() = colorResource(R.color.accent_tertiary)
 
-val DarkBackground = Color(0xFF0D1117)
-val DarkSurface = Color(0xFF161B22)
-val DarkError = Color(0xFFFFB4AB)
-val DarkOnError = Color(0xFF690005)
+val TextPrimary @Composable get() = colorResource(R.color.text_primary)
+val TextSecondary @Composable get() = colorResource(R.color.text_secondary)
 
-// Material 3 Light Colors (Classic Medical)
-val LightPrimary = Color(0xFF0061A4)
-val LightOnPrimary = Color(0xFFFFFFFF)
-val LightPrimaryContainer = Color(0xFFD1E4FF)
-val LightOnPrimaryContainer = Color(0xFF001D36)
+val SuccessGlow @Composable get() = colorResource(R.color.success_glow)
+val ErrorGlow @Composable get() = colorResource(R.color.error_glow)
 
-val LightSecondary = Color(0xFF535F70)
-val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFD7E3F7)
-val LightOnSecondaryContainer = Color(0xFF101C2B)
+// Colori Material 3 Dark
+val DarkPrimary @Composable get() = colorResource(R.color.dark_primary)
+val DarkOnPrimary @Composable get() = colorResource(R.color.dark_on_primary)
+val DarkPrimaryContainer @Composable get() = colorResource(R.color.dark_primary_container)
+val DarkOnPrimaryContainer @Composable get() = colorResource(R.color.dark_on_primary_container)
 
-val LightBackground = Color(0xFFF8F9FA)
-val LightSurface = Color(0xFFFFFFFF)
-val LightError = Color(0xFFBA1A1A)
-val LightOnError = Color(0xFFFFFFFF)
-val LightOnBackground = Color(0xFF191C1E)
-val LightOnSurface = Color(0xFF191C1E)
+val DarkSecondary @Composable get() = colorResource(R.color.dark_secondary)
+val DarkOnSecondary @Composable get() = colorResource(R.color.dark_on_secondary)
+val DarkSecondaryContainer @Composable get() = colorResource(R.color.dark_secondary_container)
+val DarkOnSecondaryContainer @Composable get() = colorResource(R.color.dark_on_secondary_container)
+
+val DarkBackground @Composable get() = colorResource(R.color.dark_background)
+val DarkSurface @Composable get() = colorResource(R.color.dark_surface)
+val DarkOnBackground @Composable get() = colorResource(R.color.dark_on_background)
+val DarkOnSurface @Composable get() = colorResource(R.color.dark_on_surface)
+
+val DarkError @Composable get() = colorResource(R.color.dark_error)
+val DarkOnError @Composable get() = colorResource(R.color.dark_on_error)
+
+// Colori Material 3 Light
+val LightPrimary @Composable get() = colorResource(R.color.light_primary)
+val LightOnPrimary @Composable get() = colorResource(R.color.light_on_primary)
+val LightPrimaryContainer @Composable get() = colorResource(R.color.light_primary_container)
+val LightOnPrimaryContainer @Composable get() = colorResource(R.color.light_on_primary_container)
+
+val LightSecondary @Composable get() = colorResource(R.color.light_secondary)
+val LightOnSecondary @Composable get() = colorResource(R.color.light_on_secondary)
+val LightSecondaryContainer @Composable get() = colorResource(R.color.light_secondary_container)
+val LightOnSecondaryContainer @Composable get() = colorResource(R.color.light_on_secondary_container)
+
+val LightBackground @Composable get() = colorResource(R.color.light_background)
+val LightSurface @Composable get() = colorResource(R.color.light_surface)
+val LightOnSurface @Composable get() = colorResource(R.color.light_on_surface)
+val LightOnBackground @Composable get() = colorResource(R.color.light_on_background)
+
+val LightError @Composable get() = colorResource(R.color.light_error)
+val LightOnError @Composable get() = colorResource(R.color.light_on_error)
