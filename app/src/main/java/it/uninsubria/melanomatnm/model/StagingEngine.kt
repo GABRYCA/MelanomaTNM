@@ -12,7 +12,7 @@ object StagingEngine {
         val explanationN = mutableListOf<Int>()
         val explanationM = mutableListOf<Int>()
 
-        // CATEGORIA T
+        // Categoria T
         val t = when {
             input.breslowMm == 0.0 -> {
                 explanationT.add(R.string.exp_t_tis)
@@ -60,7 +60,7 @@ object StagingEngine {
             }
         }
 
-        // CATEGORIA N
+        // Categoria N
         val n = when (input.linfonodiPositivi) {
             0 -> {
                 if (input.metastasiInTransit) {
@@ -105,7 +105,7 @@ object StagingEngine {
             }
         }
 
-        // CATEGORIA M
+        // Categoria M
         val m = if (!input.metastasiDistanza) {
             explanationM.add(R.string.exp_m_0)
             "M0"
@@ -122,7 +122,7 @@ object StagingEngine {
             "M$suffix$ldhSuffix"
         }
 
-        // STADIO COMPLESSIVO
+        // Stadio complessivo
         var stadioResId: Int? = null
         val stadio = when {
             input.metastasiDistanza -> "IV"

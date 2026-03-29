@@ -4,8 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -64,7 +62,7 @@ fun MainNavigation(viewModel: MelanomaViewModel) {
     val successMsgId by viewModel.successMessageResId.collectAsState()
     val errorMsgId by viewModel.errorMessageResId.collectAsState()
     
-    // Dialog management
+    // Dialogo/Successo
     if (successMsgId != null) {
         AlertDialog(
             onDismissRequest = { viewModel.clearSuccess() },
@@ -117,7 +115,7 @@ fun MainNavigation(viewModel: MelanomaViewModel) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                         }
                     } else {
-                        // Dark Mode Toggle Button in the top left when on Calculator
+                        // Pulsante modalità scura e chiara
                         IconButton(onClick = { viewModel.toggleDarkMode() }) {
                             Icon(
                                 imageVector = if (isDarkMode) Icons.Default.LightMode else Icons.Default.DarkMode,
@@ -151,8 +149,12 @@ fun MainNavigation(viewModel: MelanomaViewModel) {
                         }
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = Color.Transparent
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Unspecified,
+                    navigationIconContentColor = Color.Unspecified,
+                    titleContentColor = Color.Unspecified,
+                    actionIconContentColor = Color.Unspecified
                 )
             )
         }
@@ -202,7 +204,7 @@ fun MelanomaCalculatorScreen(viewModel: MelanomaViewModel) {
     ) {
         Spacer(Modifier.height(8.dp))
         
-        // Patient Info Section
+        // Informazioni paziente
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
@@ -229,7 +231,7 @@ fun MelanomaCalculatorScreen(viewModel: MelanomaViewModel) {
             }
         }
 
-        // T Section
+        // Sez. T
         SectionCard(title = stringResource(R.string.title_primary_parameters)) {
             OutlinedTextField(
                 value = breslow,
@@ -247,7 +249,7 @@ fun MelanomaCalculatorScreen(viewModel: MelanomaViewModel) {
             }
         }
 
-        // N Section
+        // Sez. N
         SectionCard(title = stringResource(R.string.title_nodal_parameters)) {
             OutlinedTextField(
                 value = linfonodi,
@@ -280,7 +282,7 @@ fun MelanomaCalculatorScreen(viewModel: MelanomaViewModel) {
             }
         }
 
-        // M Section
+        // Sez. M
         SectionCard(title = stringResource(R.string.title_distant_metastasis)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(checked = metastasiDistanza, onCheckedChange = { viewModel.metastasiDistanzaInput.value = it })

@@ -27,7 +27,7 @@ class MelanomaViewModel : ViewModel() {
     private val _currentScreen = MutableStateFlow<Screen>(Screen.Calculator)
     val currentScreen: StateFlow<Screen> = _currentScreen.asStateFlow()
 
-    // Dark Mode State
+    // Modalità tema scuro
     private val _isDarkMode = MutableStateFlow(true)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
@@ -41,7 +41,7 @@ class MelanomaViewModel : ViewModel() {
     private val _successMessageResId = MutableStateFlow<Int?>(null)
     val successMessageResId: StateFlow<Int?> = _successMessageResId.asStateFlow()
 
-    // Patient Info (Calculator input)
+    // Informazioni di input del paziente
     val patientName = MutableStateFlow("")
     val patientSurname = MutableStateFlow("")
     val breslowInput = MutableStateFlow("")
@@ -212,7 +212,7 @@ class MelanomaViewModel : ViewModel() {
                 db.collection("patients").document(patient.id)
                     .update("history", updatedHistory).await()
                 
-                // Aggiorna lo stato locale per riflettere il cambiamento nella UI dello storico
+                // Aggiorna stato locale in modo reattivo per coincidere con la UI
                 val updatedPatient = patient.copy(history = updatedHistory)
                 if (_currentScreen.value is Screen.PatientHistory) {
                     _currentScreen.value = Screen.PatientHistory(updatedPatient)
