@@ -1,6 +1,7 @@
 package it.uninsubria.melanomatnm.model
 
 import androidx.annotation.StringRes
+import kotlinx.serialization.Serializable
 import java.util.Date
 
 // AJCC 8
@@ -44,4 +45,20 @@ data class StagingRecord(
     val timestamp: Date = Date(),
     val input: MelanomaInput = MelanomaInput(),
     val result: StagingResult = StagingResult()
+)
+
+// Modelli e regole JSON
+@Serializable
+data class StagingRule(
+    val condition: String,
+    val result: String,
+    val explanation: String? = null
+)
+
+@Serializable
+data class StagingRulesContainer(
+    val t_rules: List<StagingRule> = emptyList(),
+    val n_rules: List<StagingRule> = emptyList(),
+    val m_rules: List<StagingRule> = emptyList(),
+    val stage_rules: List<StagingRule> = emptyList()
 )

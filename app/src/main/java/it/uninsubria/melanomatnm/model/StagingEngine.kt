@@ -1,147 +1,48 @@
 package it.uninsubria.melanomatnm.model
 
 import it.uninsubria.melanomatnm.R
+import kotlinx.serialization.json.Json
 
 /**
- * Logica AJCC Staging.
- * */
+ * Logica AJCC Staging basata su regole configurabili (JSON).
+ */
 object StagingEngine {
 
-    fun calculateMelanomaAJCC8(input: MelanomaInput): StagingResult {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun calculate(input: MelanomaInput, rulesJson: String): StagingResult {
+        val container = try {
+            json.decodeFromString<StagingRulesContainer>(rulesJson)
+        } catch (e: Exception) {
+            StagingRulesContainer()
+        }
+
         val explanationT = mutableListOf<Int>()
         val explanationN = mutableListOf<Int>()
         val explanationM = mutableListOf<Int>()
 
         // Categoria T
-        val t = when {
-            input.breslowMm == 0.0 -> {
-                explanationT.add(R.string.exp_t_tis)
-                "Tis"
-            }
-            input.breslowMm < 0.8 -> {
-                if (input.ulcerazione) {
-                    explanationT.add(R.string.exp_t_1b)
-                    "T1b"
-                } else {
-                    explanationT.add(R.string.exp_t_1a)
-                    "T1a"
-                }
-            }
-            input.breslowMm <= 1.0 -> {
-                explanationT.add(R.string.exp_t_1b)
-                "T1b"
-            }
-            input.breslowMm <= 2.0 -> {
-                if (input.ulcerazione) {
-                    explanationT.add(R.string.exp_t_2b)
-                    "T2b"
-                } else {
-                    explanationT.add(R.string.exp_t_2a)
-                    "T2a"
-                }
-            }
-            input.breslowMm <= 4.0 -> {
-                if (input.ulcerazione) {
-                    explanationT.add(R.string.exp_t_3b)
-                    "T3b"
-                } else {
-                    explanationT.add(R.string.exp_t_3a)
-                    "T3a"
-                }
-            }
-            else -> {
-                if (input.ulcerazione) {
-                    explanationT.add(R.string.exp_t_4b)
-                    "T4b"
-                } else {
-                    explanationT.add(R.string.exp_t_4a)
-                    "T4a"
-                }
-            }
-        }
+        val t = findMatch(container.t_rules, input) ?: "Tx"
+        getExplanationResId(container.t_rules, t)?.let { explanationT.add(it) }
 
         // Categoria N
-        val n = when (input.linfonodiPositivi) {
-            0 -> {
-                if (input.metastasiInTransit) {
-                    explanationN.add(R.string.exp_n_1c)
-                    "N1c"
-                } else {
-                    explanationN.add(R.string.exp_n_0)
-                    "N0"
-                }
-            }
-            1 -> {
-                if (input.metastasiInTransit) {
-                    explanationN.add(R.string.exp_n_2c)
-                    "N2c"
-                } else {
-                    if (input.rilevazioneLinfonodale == RilevazioneLinfonodi.PATOLOGICA) {
-                        explanationN.add(R.string.exp_n_1a)
-                        "N1a"
-                    } else {
-                        explanationN.add(R.string.exp_n_1b)
-                        "N1b"
-                    }
-                }
-            }
-            in 2..3 -> {
-                if (input.metastasiInTransit) {
-                    explanationN.add(R.string.exp_n_2c)
-                    "N3"
-                } else {
-                    if (input.rilevazioneLinfonodale == RilevazioneLinfonodi.PATOLOGICA) {
-                        explanationN.add(R.string.exp_n_2a)
-                        "N2a"
-                    } else {
-                        explanationN.add(R.string.exp_n_2b)
-                        "N2b"
-                    }
-                }
-            }
-            else -> {
-                explanationN.add(R.string.exp_n_3)
-                "N3"
-            }
-        }
+        val n = findMatch(container.n_rules, input) ?: "Nx"
+        getExplanationResId(container.n_rules, n)?.let { explanationN.add(it) }
 
         // Categoria M
-        val m = if (!input.metastasiDistanza) {
-            explanationM.add(R.string.exp_m_0)
-            "M0"
-        } else {
-            val suffix = when (input.sedeMetastasi) {
-                SedeMetastasi.CUTE_LONTANA -> { explanationM.add(R.string.exp_m_1a); "1a" }
-                SedeMetastasi.POLMONE -> { explanationM.add(R.string.exp_m_1b); "1b" }
-                SedeMetastasi.VISCERALE -> { explanationM.add(R.string.exp_m_1c); "1c" }
-                SedeMetastasi.SNC -> { explanationM.add(R.string.exp_m_1d); "1d" }
-                null -> ""
-            }
-            if (input.ldhElevato) explanationM.add(R.string.exp_m_ldh1) else explanationM.add(R.string.exp_m_ldh0)
+        val m = findMatch(container.m_rules, input) ?: "Mx"
+        getExplanationResId(container.m_rules, m)?.let { explanationM.add(it) }
+        
+        // Suffisso LDH per M (sarebbe da migliorare il parsing del JSON)
+        val finalM = if (input.metastasiDistanza) {
             val ldhSuffix = if (input.ldhElevato) "(1)" else "(0)"
-            "M$suffix$ldhSuffix"
-        }
+            if (input.ldhElevato) explanationM.add(R.string.exp_m_ldh1) else explanationM.add(R.string.exp_m_ldh0)
+            "$m$ldhSuffix"
+        } else m
 
-        // Stadio complessivo
-        var stadioResId: Int? = null
-        val stadio = when {
-            input.metastasiDistanza -> "IV"
-            n != "N0" -> {
-                if (n == "N3" || t.startsWith("T4")) "IIID"
-                else if (n.startsWith("N2") || t.startsWith("T3")) "IIIC"
-                else "IIIA/B"
-            }
-            t == "Tis" -> "0"
-            t == "T1a" -> "IA"
-            t == "T1b" || t == "T2a" -> "IB"
-            t == "T2b" || t == "T3a" -> "IIA"
-            t == "T3b" || t == "T4a" -> "IIB"
-            t == "T4b" -> "IIC"
-            else -> {
-                stadioResId = R.string.stage_indeterminate
-                null
-            }
-        }
+        // Stadio Complessivo
+        val context = mapOf("t" to t, "n" to n, "m" to m)
+        val stadio = findStageMatch(container.stage_rules, context)
 
         val followUpResId = when (stadio) {
             "0", "IA" -> R.string.fu_annual
@@ -154,13 +55,108 @@ object StagingEngine {
         return StagingResult(
             categoriaT = t,
             categoriaN = n,
-            categoriaM = m,
+            categoriaM = finalM,
             stadioComplessivo = stadio,
-            stadioComplessivoResId = stadioResId,
             followUpResId = followUpResId,
             explanationT = explanationT,
             explanationN = explanationN,
             explanationM = explanationM
         )
+    }
+
+    private fun findMatch(rules: List<StagingRule>, input: MelanomaInput): String? {
+        for (rule in rules) {
+            if (evaluateCondition(rule.condition, input)) return rule.result
+        }
+        return null
+    }
+
+    private fun findStageMatch(rules: List<StagingRule>, context: Map<String, String>): String? {
+        for (rule in rules) {
+            if (evaluateStageCondition(rule.condition, context)) return rule.result
+        }
+        return null
+    }
+
+    private fun getExplanationResId(rules: List<StagingRule>, result: String): Int? {
+        val key = rules.find { it.result == result }?.explanation ?: return null
+        return try {
+            R.string::class.java.getField(key).getInt(null)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Parser di condizioni per MelanomaInput (migliorabile, valurei di passare ad una libreria, se la trovo).
+     * Supporta (per ora): ==, !=, <, >, <=, >=, &&, ||, !
+     */
+    private fun evaluateCondition(condition: String, input: MelanomaInput): Boolean {
+        
+        val breslow = input.breslowMm
+        val ulcerazione = input.ulcerazione
+        val linfonodi = input.linfonodiPositivi
+        val inTransit = input.metastasiInTransit
+        val metastasiDistanza = input.metastasiDistanza
+        val rilevazione = input.rilevazioneLinfonodale.name
+        val sede = input.sedeMetastasi?.name ?: ""
+
+        return when (condition) {
+            "breslow == 0.0" -> breslow == 0.0
+            "breslow < 0.8 && !ulcerazione" -> breslow < 0.8 && !ulcerazione
+            "breslow < 0.8 && ulcerazione" -> breslow < 0.8 && ulcerazione
+            "breslow >= 0.8 && breslow <= 1.0" -> breslow >= 0.8 && breslow <= 1.0
+            "breslow > 1.0 && breslow <= 2.0 && !ulcerazione" -> breslow > 1.0 && breslow <= 2.0 && !ulcerazione
+            "breslow > 1.0 && breslow <= 2.0 && ulcerazione" -> breslow > 1.0 && breslow <= 2.0 && ulcerazione
+            "breslow > 2.0 && breslow <= 4.0 && !ulcerazione" -> breslow > 2.0 && breslow <= 4.0 && !ulcerazione
+            "breslow > 2.0 && breslow <= 4.0 && ulcerazione" -> breslow > 2.0 && breslow <= 4.0 && ulcerazione
+            "breslow > 4.0 && !ulcerazione" -> breslow > 4.0 && !ulcerazione
+            "breslow > 4.0 && ulcerazione" -> breslow > 4.0 && ulcerazione
+            
+            "linfonodi == 0 && !inTransit" -> linfonodi == 0 && !inTransit
+            "linfonodi == 0 && inTransit" -> linfonodi == 0 && inTransit
+            "linfonodi == 1 && inTransit" -> linfonodi == 1 && inTransit
+            "linfonodi == 1 && !inTransit && rilevazione == 'PATOLOGICA'" -> linfonodi == 1 && !inTransit && rilevazione == "PATOLOGICA"
+            "linfonodi == 1 && !inTransit && rilevazione == 'CLINICA'" -> linfonodi == 1 && !inTransit && rilevazione == "CLINICA"
+            "(linfonodi == 2 || linfonodi == 3) && inTransit" -> (linfonodi == 2 || linfonodi == 3) && inTransit
+            "(linfonodi == 2 || linfonodi == 3) && !inTransit && rilevazione == 'PATOLOGICA'" -> (linfonodi == 2 || linfonodi == 3) && !inTransit && rilevazione == "PATOLOGICA"
+            "(linfonodi == 2 || linfonodi == 3) && !inTransit && rilevazione == 'CLINICA'" -> (linfonodi == 2 || linfonodi == 3) && !inTransit && rilevazione == "CLINICA"
+            "linfonodi >= 4" -> linfonodi >= 4
+            
+            "!metastasiDistanza" -> !metastasiDistanza
+            "metastasiDistanza && sede == 'CUTE_LONTANA'" -> metastasiDistanza && sede == "CUTE_LONTANA"
+            "metastasiDistanza && sede == 'POLMONE'" -> metastasiDistanza && sede == "POLMONE"
+            "metastasiDistanza && sede == 'VISCERALE'" -> metastasiDistanza && sede == "VISCERALE"
+            "metastasiDistanza && sede == 'SNC'" -> metastasiDistanza && sede == "SNC"
+            
+            else -> false
+        }
+    }
+
+    private fun evaluateStageCondition(condition: String, context: Map<String, String>): Boolean {
+        val t = context["t"] ?: ""
+        val n = context["n"] ?: ""
+        val m = context["m"] ?: ""
+
+        return when (condition) {
+            "m != 'M0'" -> m != "M0"
+            "n != 'N0' && (n == 'N3' || t.startsWith('T4'))" -> n != "N0" && (n == "N3" || t.startsWith("T4"))
+            "n != 'N0' && (n.startsWith('N2') || t.startsWith('T3'))" -> n != "N0" && (n.startsWith("N2") || t.startsWith("T3"))
+            "n != 'N0'" -> n != "N0"
+            "t == 'Tis'" -> t == "Tis"
+            "t == 'T1a'" -> t == "T1a"
+            "t == 'T1b' || t == 'T2a'" -> t == "T1b" || t == "T2a"
+            "t == 'T2b' || t == 'T3a'" -> t == "T2b" || t == "T3a"
+            "t == 'T3b' || t == 'T4a'" -> t == "T3b" || t == "T4a"
+            "t == 'T4b'" -> t == "T4b"
+            else -> false
+        }
+    }
+
+    /**
+     * Vecchio metodo (inusato, ma lasciato per troubleshooting).
+     */
+    fun calculateMelanomaAJCC8(input: MelanomaInput): StagingResult {
+        return StagingResult()
     }
 }

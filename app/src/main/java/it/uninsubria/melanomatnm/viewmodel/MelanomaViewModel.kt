@@ -1,6 +1,7 @@
 package it.uninsubria.melanomatnm.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.firestore.FirebaseFirestore
 import it.uninsubria.melanomatnm.R
@@ -19,9 +20,10 @@ sealed class Screen {
     data class PatientHistory(val patient: Patient) : Screen()
 }
 
-class MelanomaViewModel : ViewModel() {
+class MelanomaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = FirebaseFirestore.getInstance()
+    private val context = application.applicationContext
 
     // UI
     private val _currentScreen = MutableStateFlow<Screen>(Screen.Calculator)
@@ -118,7 +120,11 @@ class MelanomaViewModel : ViewModel() {
                 ldhElevatoInput.value
             )
             
-            _stagingResult.value = StagingEngine.calculateMelanomaAJCC8(input)
+            // Caricamento regole da JSON
+            val rulesJson = context.resources.openRawResource(R.raw.melanoma_rules)
+                .bufferedReader().use { it.readText() }
+            
+            _stagingResult.value = StagingEngine.calculate(input, rulesJson)
             _errorMessageResId.value = null
         } catch (e: Exception) {
             _errorMessageResId.value = R.string.error_unexpected

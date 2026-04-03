@@ -16,6 +16,7 @@
     <string name="btn_load">Carica</string>
     <string name="btn_delete">Elimina</string>
     <string name="btn_ok">OK</string>
+    <string name="label_not_available">-</string>
 
     <!-- Titoli Dialog -->
     <string name="title_success">Operazione completata</string>
@@ -52,10 +53,12 @@
     <string name="btn_calculate">CALCOLA STADIO</string>
 
     <string name="title_result">RISULTATO AJCC v8</string>
+    <string name="label_staging_report">REPORT DI STADIAZIONE</string>
     <string name="label_stage">STADIO: %1$s</string>
     <string name="label_tnm">TNM: %1$s %2$s %3$s</string>
     <string name="label_follow_up">Follow-up: %1$s</string>
     <string name="title_explanation">Spiegazione Risultato</string>
+    <string name="label_bullet_item">• %1$s</string>
 
     <string name="fu_annual">Follow-up clinico annuale.</string>
     <string name="fu_6months">Follow-up ogni 6 mesi per i primi 5 anni.</string>
@@ -70,6 +73,7 @@
     <string name="site_snc">SNC</string>
 
     <!-- Spiegazioni -->
+    <string name="label_clinical_history">STORICO CLINICO</string>
     <string name="exp_t_tis">Melanoma in situ</string>
     <string name="exp_t_1a">Spessore &lt; 0.8 mm, senza ulcerazione</string>
     <string name="exp_t_1b">Spessore &lt; 0.8 mm con ulcerazione, o 0.8-1.0 mm</string>
