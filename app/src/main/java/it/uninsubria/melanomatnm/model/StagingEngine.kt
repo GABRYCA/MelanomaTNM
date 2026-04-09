@@ -13,7 +13,7 @@ object StagingEngine {
     fun calculate(input: MelanomaInput, rulesJson: String): StagingResult {
         val container = try {
             json.decodeFromString<StagingRulesContainer>(rulesJson)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             StagingRulesContainer()
         }
 
@@ -22,16 +22,16 @@ object StagingEngine {
         val explanationM = mutableListOf<Int>()
 
         // Categoria T
-        val t = findMatch(container.t_rules, input) ?: "Tx"
-        getExplanationResId(container.t_rules, t)?.let { explanationT.add(it) }
+        val t = findMatch(container.tRules, input) ?: "Tx"
+        getExplanationResId(container.tRules, t)?.let { explanationT.add(it) }
 
         // Categoria N
-        val n = findMatch(container.n_rules, input) ?: "Nx"
-        getExplanationResId(container.n_rules, n)?.let { explanationN.add(it) }
+        val n = findMatch(container.nRules, input) ?: "Nx"
+        getExplanationResId(container.nRules, n)?.let { explanationN.add(it) }
 
         // Categoria M
-        val m = findMatch(container.m_rules, input) ?: "Mx"
-        getExplanationResId(container.m_rules, m)?.let { explanationM.add(it) }
+        val m = findMatch(container.mRules, input) ?: "Mx"
+        getExplanationResId(container.mRules, m)?.let { explanationM.add(it) }
         
         // Suffisso LDH per M (sarebbe da migliorare il parsing del JSON)
         val finalM = if (input.metastasiDistanza) {
@@ -42,7 +42,7 @@ object StagingEngine {
 
         // Stadio Complessivo
         val context = mapOf("t" to t, "n" to n, "m" to m)
-        val stadio = findStageMatch(container.stage_rules, context)
+        val stadio = findStageMatch(container.stageRules, context)
 
         val followUpResId = when (stadio) {
             "0", "IA" -> R.string.fu_annual
@@ -82,7 +82,7 @@ object StagingEngine {
         val key = rules.find { it.result == result }?.explanation ?: return null
         return try {
             R.string::class.java.getField(key).getInt(null)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -101,11 +101,13 @@ object StagingEngine {
         val rilevazione = input.rilevazioneLinfonodale.name
         val sede = input.sedeMetastasi?.name ?: ""
 
+        // TODO: Questa cosa deve cambiare al più presto (va bene per debug ma un parser decente dovrebbe evitare questo)
         return when (condition) {
             "breslow == 0.0" -> breslow == 0.0
             "breslow < 0.8 && !ulcerazione" -> breslow < 0.8 && !ulcerazione
             "breslow < 0.8 && ulcerazione" -> breslow < 0.8 && ulcerazione
-            "breslow >= 0.8 && breslow <= 1.0" -> breslow >= 0.8 && breslow <= 1.0
+            //"breslow >= 0.8 && breslow <= 1.0" -> breslow >= 0.8 && breslow <= 1.0
+            "breslow >= 0.8 && breslow <= 1.0" -> breslow in 0.8..1.0
             "breslow > 1.0 && breslow <= 2.0 && !ulcerazione" -> breslow > 1.0 && breslow <= 2.0 && !ulcerazione
             "breslow > 1.0 && breslow <= 2.0 && ulcerazione" -> breslow > 1.0 && breslow <= 2.0 && ulcerazione
             "breslow > 2.0 && breslow <= 4.0 && !ulcerazione" -> breslow > 2.0 && breslow <= 4.0 && !ulcerazione
@@ -156,7 +158,7 @@ object StagingEngine {
     /**
      * Vecchio metodo (inusato, ma lasciato per troubleshooting).
      */
-    fun calculateMelanomaAJCC8(input: MelanomaInput): StagingResult {
+    /*fun calculateMelanomaAJCC8(input: MelanomaInput): StagingResult {
         return StagingResult()
-    }
+    }*/
 }

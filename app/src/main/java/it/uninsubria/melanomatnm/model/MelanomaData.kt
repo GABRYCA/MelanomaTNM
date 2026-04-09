@@ -57,8 +57,8 @@ data class StagingRule(
 
 @Serializable
 data class StagingRulesContainer(
-    val t_rules: List<StagingRule> = emptyList(),
-    val n_rules: List<StagingRule> = emptyList(),
-    val m_rules: List<StagingRule> = emptyList(),
-    val stage_rules: List<StagingRule> = emptyList()
+    val tRules: List<StagingRule> = emptyList(),
+    val nRules: List<StagingRule> = emptyList(),
+    val mRules: List<StagingRule> = emptyList(),
+    val stageRules: List<StagingRule> = emptyList()
 )

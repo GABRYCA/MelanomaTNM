@@ -5,7 +5,7 @@ import androidx.compose.ui.res.colorResource
 import it.uninsubria.melanomatnm.R
 
 // Definizioni dei colori caricate da XML (colors.xml)
-
+/*
 val BackgroundStart @Composable get() = colorResource(R.color.background_start)
 val BackgroundEnd @Composable get() = colorResource(R.color.background_end)
 val GlassSurface @Composable get() = colorResource(R.color.glass_surface)
@@ -20,6 +20,7 @@ val TextSecondary @Composable get() = colorResource(R.color.text_secondary)
 
 val SuccessGlow @Composable get() = colorResource(R.color.success_glow)
 val ErrorGlow @Composable get() = colorResource(R.color.error_glow)
+*/
 
 // Colori Material 3 Dark
 val DarkPrimary @Composable get() = colorResource(R.color.dark_primary)

@@ -96,9 +96,12 @@ fun MainContent(viewModel: MelanomaViewModel) {
                         }
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    scrolledContainerColor = Color.Unspecified,
+                    navigationIconContentColor = Color.Unspecified,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                    actionIconContentColor = Color.Unspecified
                 )
             )
         }
@@ -199,9 +202,22 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
         // Header paziente
         GlassCard {
             SectionHeader(Icons.Default.Person, stringResource(R.string.title_patient_info))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ModernTextField(value = name, onValueChange = { viewModel.patientName.value = it }, label = stringResource(R.string.label_name), modifier = Modifier.weight(1f))
-                ModernTextField(value = surname, onValueChange = { viewModel.patientSurname.value = it }, label = stringResource(R.string.label_surname), modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ModernTextField(
+                    value = name,
+                    onValueChange = { viewModel.patientName.value = it },
+                    label = stringResource(R.string.label_name),
+                    modifier = Modifier.weight(1f)
+                )
+                ModernTextField(
+                    value = surname,
+                    onValueChange = { viewModel.patientSurname.value = it },
+                    label = stringResource(R.string.label_surname),
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
@@ -209,68 +225,127 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
         GlassCard {
             SectionHeader(Icons.Default.Info, stringResource(R.string.title_primary_parameters))
             ModernTextField(
-                value = breslow, 
-                onValueChange = { viewModel.breslowInput.value = it }, 
+                value = breslow,
+                onValueChange = { viewModel.breslowInput.value = it },
                 label = stringResource(R.string.label_breslow),
                 keyboardType = KeyboardType.Decimal
             )
-            ModernSwitch(checked = ulcerazione, onCheckedChange = { viewModel.ulcerazioneInput.value = it }, label = stringResource(R.string.label_ulceration))
+            ModernSwitch(
+                checked = ulcerazione,
+                onCheckedChange = { viewModel.ulcerazioneInput.value = it },
+                label = stringResource(R.string.label_ulceration)
+            )
         }
 
         // Sezione N
         GlassCard {
-            SectionHeader(Icons.AutoMirrored.Filled.List, stringResource(R.string.title_nodal_parameters))
+            SectionHeader(
+                Icons.AutoMirrored.Filled.List,
+                stringResource(R.string.title_nodal_parameters)
+            )
             ModernTextField(
-                value = linfonodi, 
-                onValueChange = { viewModel.linfonodiInput.value = it }, 
+                value = linfonodi,
+                onValueChange = { viewModel.linfonodiInput.value = it },
                 label = stringResource(R.string.label_nodes_count),
                 keyboardType = KeyboardType.Number
             )
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ModernChip(selected = rilevazione == RilevazioneLinfonodi.PATOLOGICA, onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.PATOLOGICA }, label = stringResource(R.string.label_pathological), modifier = Modifier.weight(1f))
-                ModernChip(selected = rilevazione == RilevazioneLinfonodi.CLINICA, onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.CLINICA }, label = stringResource(R.string.label_clinical), modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ModernChip(
+                    selected = rilevazione == RilevazioneLinfonodi.PATOLOGICA,
+                    onClick = {
+                        viewModel.rilevazioneInput.value = RilevazioneLinfonodi.PATOLOGICA
+                    },
+                    label = stringResource(R.string.label_pathological),
+                    modifier = Modifier.weight(1f)
+                )
+                ModernChip(
+                    selected = rilevazione == RilevazioneLinfonodi.CLINICA,
+                    onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.CLINICA },
+                    label = stringResource(R.string.label_clinical),
+                    modifier = Modifier.weight(1f)
+                )
             }
-            ModernCheckbox(checked = inTransit, onCheckedChange = { viewModel.inTransitInput.value = it }, label = stringResource(R.string.label_in_transit))
+            ModernCheckbox(
+                checked = inTransit,
+                onCheckedChange = { viewModel.inTransitInput.value = it },
+                label = stringResource(R.string.label_in_transit)
+            )
         }
 
         // Sezione M
         GlassCard {
             SectionHeader(Icons.Default.Public, stringResource(R.string.title_distant_metastasis))
-            ModernSwitch(checked = metastasiDistanza, onCheckedChange = { viewModel.metastasiDistanzaInput.value = it }, label = stringResource(R.string.label_distant_metastasis_present))
-            
+            ModernSwitch(
+                checked = metastasiDistanza,
+                onCheckedChange = { viewModel.metastasiDistanzaInput.value = it },
+                label = stringResource(R.string.label_distant_metastasis_present)
+            )
+
             if (metastasiDistanza) {
-                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     SedeMetastasi.entries.forEach { sede ->
-                        ModernChip(selected = sedeMetastasi == sede, onClick = { viewModel.sedeMetastasiInput.value = sede }, label = stringResource(sede.toResId()))
+                        ModernChip(
+                            selected = sedeMetastasi == sede,
+                            onClick = { viewModel.sedeMetastasiInput.value = sede },
+                            label = stringResource(sede.toResId())
+                        )
                     }
                 }
-                ModernCheckbox(checked = ldhElevato, onCheckedChange = { viewModel.ldhElevatoInput.value = it }, label = stringResource(R.string.label_ldh_elevated))
+                ModernCheckbox(
+                    checked = ldhElevato,
+                    onCheckedChange = { viewModel.ldhElevatoInput.value = it },
+                    label = stringResource(R.string.label_ldh_elevated)
+                )
             }
         }
 
         // Pulsante (con action)
         Button(
             onClick = { viewModel.calcolaStadio() },
-            modifier = Modifier.fillMaxWidth().height(70.dp).shadow(12.dp, RoundedCornerShape(35.dp), ambientColor = MaterialTheme.colorScheme.primary, spotColor = MaterialTheme.colorScheme.primary),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(70.dp)
+                .shadow(
+                    12.dp,
+                    RoundedCornerShape(35.dp),
+                    ambientColor = MaterialTheme.colorScheme.primary,
+                    spotColor = MaterialTheme.colorScheme.primary
+                ),
             shape = RoundedCornerShape(35.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {
-            Text(stringResource(R.string.btn_calculate), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            Text(
+                stringResource(R.string.btn_calculate),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black
+            )
         }
 
-        result?.let { 
-            ResultDisplay(it) 
+        result?.let {
+            ResultDisplay(it)
             Button(
                 onClick = { viewModel.salvaPaziente() },
-                modifier = Modifier.fillMaxWidth().height(60.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(60.dp),
                 shape = RoundedCornerShape(30.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
             ) {
-                Text(stringResource(R.string.btn_save_patient), color = MaterialTheme.colorScheme.onSecondaryContainer, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.btn_save_patient),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
-        
+
         Spacer(Modifier.height(50.dp))
     }
 }
@@ -278,14 +353,30 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
 @Composable
 fun SectionHeader(icon: ImageVector, title: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(20.dp)
+        )
         Spacer(Modifier.width(12.dp))
-        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            title,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
 @Composable
-fun ModernTextField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, keyboardType: KeyboardType = KeyboardType.Text) {
+fun ModernTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -308,7 +399,12 @@ fun ModernTextField(value: String, onValueChange: (String) -> Unit, label: Strin
 @Composable
 fun ModernSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
         Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
@@ -317,26 +413,40 @@ fun ModernSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: St
 fun ModernCheckbox(checked: Boolean, onCheckedChange: (Boolean) -> Unit, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModernChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
+fun ModernChip(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier = Modifier
+) {
     Surface(
         selected = selected,
         onClick = onClick,
         modifier = modifier.height(48.dp),
         shape = RoundedCornerShape(14.dp),
         color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-        border = BorderStroke(1.dp, if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(
+                alpha = 0.2f
+            )
+        )
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
-                label, 
-                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, 
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, 
+                label,
+                color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(horizontal = 12.dp)
             )
@@ -350,22 +460,38 @@ fun ResultDisplay(res: StagingResult) {
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                Brush.linearGradient(listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f))),
+                Brush.linearGradient(
+                    listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.5f)
+                    )
+                ),
                 RoundedCornerShape(32.dp)
             )
-            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f), RoundedCornerShape(32.dp))
+            .border(
+                1.dp,
+                MaterialTheme.colorScheme.outline.copy(alpha = 0.1f),
+                RoundedCornerShape(32.dp)
+            )
             .padding(24.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(stringResource(R.string.label_staging_report), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-            
             Text(
-                stringResource(R.string.label_stage, res.stadioComplessivoResId?.let { stringResource(it) } ?: res.stadioComplessivo ?: ""),
+                stringResource(R.string.label_staging_report),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            Text(
+                stringResource(
+                    R.string.label_stage,
+                    res.stadioComplessivoResId?.let { stringResource(it) } ?: res.stadioComplessivo
+                    ?: ""),
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Black,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            
+
             Text(
                 stringResource(R.string.label_tnm, res.categoriaT, res.categoriaN, res.categoriaM),
                 style = MaterialTheme.typography.titleLarge,
@@ -375,11 +501,19 @@ fun ResultDisplay(res: StagingResult) {
 
             // Sezione Spiegazione
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(R.string.title_explanation), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.title_explanation),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold
+                )
                 val explanations = (res.explanationT + res.explanationN + res.explanationM)
                 if (explanations.isNotEmpty()) {
                     explanations.forEach { msgId ->
-                        Text(stringResource(R.string.label_bullet_item, stringResource(msgId)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            stringResource(R.string.label_bullet_item, stringResource(msgId)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }
@@ -387,7 +521,9 @@ fun ResultDisplay(res: StagingResult) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
 
             Text(
-                stringResource(R.string.label_follow_up, res.followUpResId?.let { stringResource(it) } ?: ""), 
+                stringResource(
+                    R.string.label_follow_up,
+                    res.followUpResId?.let { stringResource(it) } ?: ""),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -399,19 +535,57 @@ fun ResultDisplay(res: StagingResult) {
 fun PatientsListScreen(viewModel: MelanomaViewModel) {
     val patients by viewModel.patientsList.collectAsState()
 
-    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    LazyColumn(
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
         items(patients) { patient ->
-            GlassCard(modifier = Modifier.clickable { viewModel.navigateTo(Screen.PatientHistory(patient)) }) {
+            GlassCard(modifier = Modifier.clickable {
+                viewModel.navigateTo(
+                    Screen.PatientHistory(
+                        patient
+                    )
+                )
+            }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, CircleShape).border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.3f), CircleShape), contentAlignment = Alignment.Center) {
-                        Text(patient.surname.take(1), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Box(
+                        Modifier
+                            .size(48.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                            .border(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                CircleShape
+                            ), contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            patient.surname.take(1),
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
                     }
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${patient.surname} ${patient.name}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(R.string.label_stage, patient.history.lastOrNull()?.result?.stadioComplessivo ?: stringResource(R.string.label_not_available)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            "${patient.surname} ${patient.name}",
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            stringResource(
+                                R.string.label_stage,
+                                patient.history.lastOrNull()?.result?.stadioComplessivo
+                                    ?: stringResource(R.string.label_not_available)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Icon(
+                        Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -421,29 +595,80 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
 @Composable
 fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
     val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
-    LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    LazyColumn(
+        contentPadding = PaddingValues(20.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
         item {
-            Text(stringResource(R.string.label_clinical_history), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-            Text("${patient.surname} ${patient.name}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                stringResource(R.string.label_clinical_history),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                "${patient.surname} ${patient.name}",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Black,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
         items(patient.history.sortedByDescending { it.timestamp }) { record ->
             GlassCard {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(dateFormat.format(record.timestamp), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.secondary)
-                    IconButton(onClick = { viewModel.deleteRecord(patient, record) }, modifier = Modifier.size(24.dp)) {
-                        Icon(Icons.Default.Close, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        dateFormat.format(record.timestamp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                    IconButton(
+                        onClick = { viewModel.deleteRecord(patient, record) },
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(16.dp)
+                        )
                     }
                 }
-                Text(record.result.stadioComplessivo ?: stringResource(R.string.label_not_available), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onSurface)
-                Text(stringResource(R.string.label_tnm, record.result.categoriaT, record.result.categoriaN, record.result.categoriaM), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    record.result.stadioComplessivo ?: stringResource(R.string.label_not_available),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    stringResource(
+                        R.string.label_tnm,
+                        record.result.categoriaT,
+                        record.result.categoriaN,
+                        record.result.categoriaM
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Button(
                     onClick = { viewModel.loadRecord(record, patient) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary.copy(
+                            alpha = 0.1f
+                        )
+                    ),
+                    border = BorderStroke(
+                        1.dp,
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                    )
                 ) {
-                    Text(stringResource(R.string.btn_load), color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(R.string.btn_load),
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
             }
         }

@@ -80,7 +80,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
                 val snapshot = db.collection("patients").get().await()
                 val patients = snapshot.documents.mapNotNull { it.toObject(Patient::class.java) }
                 _patientsList.value = patients.sortedBy { it.surname }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _errorMessageResId.value = R.string.error_unexpected
             }
         }
@@ -126,7 +126,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
             
             _stagingResult.value = StagingEngine.calculate(input, rulesJson)
             _errorMessageResId.value = null
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             _errorMessageResId.value = R.string.error_unexpected
             _stagingResult.value = null
         }
@@ -190,13 +190,13 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
                 }
 
                 fetchPatients()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _errorMessageResId.value = R.string.error_unexpected
             }
         }
     }
 
-    fun deletePatient(patient: Patient) {
+    /*fun deletePatient(patient: Patient) {
         viewModelScope.launch {
             try {
                 db.collection("patients").document(patient.id).delete().await()
@@ -209,7 +209,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
                 _errorMessageResId.value = R.string.error_delete_failed
             }
         }
-    }
+    }*/
 
     fun deleteRecord(patient: Patient, record: StagingRecord) {
         viewModelScope.launch {
@@ -226,7 +226,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
                 
                 _successMessageResId.value = R.string.msg_deleted_success
                 fetchPatients()
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _errorMessageResId.value = R.string.error_delete_failed
             }
         }
