@@ -23,7 +23,6 @@ sealed class Screen {
 class MelanomaViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db = FirebaseFirestore.getInstance()
-    private val context = application.applicationContext
 
     // UI
     private val _currentScreen = MutableStateFlow<Screen>(Screen.Calculator)
@@ -121,7 +120,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
             )
             
             // Caricamento regole da JSON
-            val rulesJson = context.resources.openRawResource(R.raw.melanoma_rules)
+            val rulesJson = getApplication<Application>().resources.openRawResource(R.raw.melanoma_rules)
                 .bufferedReader().use { it.readText() }
             
             _stagingResult.value = StagingEngine.calculate(input, rulesJson)
