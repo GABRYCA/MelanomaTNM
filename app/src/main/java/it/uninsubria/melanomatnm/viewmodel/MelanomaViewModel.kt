@@ -29,7 +29,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
     val currentScreen: StateFlow<Screen> = _currentScreen.asStateFlow()
 
     // Modalità tema scuro
-    private val _isDarkMode = MutableStateFlow(true)
+    private val _isDarkMode = MutableStateFlow(false)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
     // Stato (Calcolato)

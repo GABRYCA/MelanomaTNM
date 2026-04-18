@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.*
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -21,9 +22,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -37,6 +43,8 @@ import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
 import it.uninsubria.melanomatnm.viewmodel.Screen
 import java.text.SimpleDateFormat
 import java.util.*
+import kotlin.math.hypot
+import kotlin.math.max
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,12 +53,65 @@ class MainActivity : ComponentActivity() {
             val viewModel: MelanomaViewModel = viewModel()
             val isDarkMode by viewModel.isDarkMode.collectAsState()
 
-            MelanomaTNMTheme(darkTheme = isDarkMode) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    MainContent(viewModel)
+            // Stati per la gestione della transizione "Liquid Reveal" (Circular Reveal)
+            var themeState by remember { mutableStateOf(isDarkMode) }
+            var previousThemeState by remember { mutableStateOf(isDarkMode) }
+            var isAnimating by remember { mutableStateOf(false) }
+
+            val revealProgress = animateFloatAsState(
+                targetValue = if (isAnimating) 1f else 0f,
+                animationSpec = tween(1000, easing = FastOutSlowInEasing),
+                finishedListener = {
+                    if (it == 1f) {
+                        previousThemeState = themeState
+                        isAnimating = false
+                    }
+                }, label = "liquidReveal"
+            )
+
+            LaunchedEffect(isDarkMode) {
+                if (isDarkMode != themeState) {
+                    previousThemeState = themeState
+                    themeState = isDarkMode
+                    isAnimating = true
+                }
+            }
+
+            Box(Modifier.fillMaxSize()) {
+                // Livello Inferiore: Il tema precedente (o quello corrente se non stiamo animando)
+                MelanomaTNMTheme(darkTheme = if (isAnimating) previousThemeState else isDarkMode) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        MainContent(viewModel)
+                    }
+                }
+
+                if (isAnimating) {
+                    // Livello Superiore: Il nuovo tema che viene rivelato con un cerchio espandibile
+                    MelanomaTNMTheme(darkTheme = themeState) {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .drawWithContent {
+                                    // Punto di origine: l'angolo in alto a destra (dove c'è il pulsante del tema)
+                                    val center = Offset(size.width - 48.dp.toPx(), 48.dp.toPx())
+                                    val maxRadius = hypot(
+                                        max(center.x, size.width - center.x),
+                                        max(center.y, size.height - center.y)
+                                    )
+                                    clipPath(Path().apply {
+                                        addOval(Rect(center, maxRadius * revealProgress.value))
+                                    }) {
+                                        this@drawWithContent.drawContent()
+                                    }
+                                },
+                            color = MaterialTheme.colorScheme.background
+                        ) {
+                            MainContent(viewModel)
+                        }
+                    }
                 }
             }
         }
