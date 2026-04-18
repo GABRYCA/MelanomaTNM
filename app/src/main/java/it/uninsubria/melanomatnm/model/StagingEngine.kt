@@ -66,14 +66,14 @@ object StagingEngine {
 
     private fun findMatch(rules: List<StagingRule>, input: MelanomaInput): String? {
         for (rule in rules) {
-            if (evaluateCondition(rule.condition, input)) return rule.result
+            if (evaluateCondition(rule.condition.trim(), input)) return rule.result
         }
         return null
     }
 
     private fun findStageMatch(rules: List<StagingRule>, context: Map<String, String>): String? {
         for (rule in rules) {
-            if (evaluateStageCondition(rule.condition, context)) return rule.result
+            if (evaluateStageCondition(rule.condition.trim(), context)) return rule.result
         }
         return null
     }
@@ -92,7 +92,6 @@ object StagingEngine {
      * Supporta (per ora): ==, !=, <, >, <=, >=, &&, ||, !
      */
     private fun evaluateCondition(condition: String, input: MelanomaInput): Boolean {
-        
         val breslow = input.breslowMm
         val ulcerazione = input.ulcerazione
         val linfonodi = input.linfonodiPositivi
@@ -101,12 +100,10 @@ object StagingEngine {
         val rilevazione = input.rilevazioneLinfonodale.name
         val sede = input.sedeMetastasi?.name ?: ""
 
-        // TODO: Questa cosa deve cambiare al più presto (va bene per debug ma un parser decente dovrebbe evitare questo)
         return when (condition) {
             "breslow == 0.0" -> breslow == 0.0
             "breslow < 0.8 && !ulcerazione" -> breslow < 0.8 && !ulcerazione
             "breslow < 0.8 && ulcerazione" -> breslow < 0.8 && ulcerazione
-            //"breslow >= 0.8 && breslow <= 1.0" -> breslow >= 0.8 && breslow <= 1.0
             "breslow >= 0.8 && breslow <= 1.0" -> breslow in 0.8..1.0
             "breslow > 1.0 && breslow <= 2.0 && !ulcerazione" -> breslow > 1.0 && breslow <= 2.0 && !ulcerazione
             "breslow > 1.0 && breslow <= 2.0 && ulcerazione" -> breslow > 1.0 && breslow <= 2.0 && ulcerazione
@@ -136,15 +133,16 @@ object StagingEngine {
     }
 
     private fun evaluateStageCondition(condition: String, context: Map<String, String>): Boolean {
-        val t = context["t"] ?: ""
-        val n = context["n"] ?: ""
-        val m = context["m"] ?: ""
+        val t = context["t"]?.trim() ?: ""
+        val n = context["n"]?.trim() ?: ""
+        val m = context["m"]?.trim() ?: ""
+        val cond = condition.trim()
 
-        return when (condition) {
-            "m != 'M0'" -> m != "M0"
-            "n != 'N0' && (n == 'N3' || t.startsWith('T4'))" -> n != "N0" && (n == "N3" || t.startsWith("T4"))
-            "n != 'N0' && (n.startsWith('N2') || t.startsWith('T3'))" -> n != "N0" && (n.startsWith("N2") || t.startsWith("T3"))
-            "n != 'N0'" -> n != "N0"
+        return when (cond) {
+            "m != 'M0'" -> m != "M0" && m != "Mx" && m.startsWith("M1")
+            "n != 'N0' && (n == 'N3' || t.startsWith('T4'))" -> n != "N0" && n != "Nx" && (n == "N3" || t.startsWith("T4"))
+            "n != 'N0' && (n.startsWith('N2') || t.startsWith('T3'))" -> n != "N0" && n != "Nx" && (n.startsWith("N2") || t.startsWith("T3"))
+            "n != 'N0'" -> n != "N0" && n != "Nx"
             "t == 'Tis'" -> t == "Tis"
             "t == 'T1a'" -> t == "T1a"
             "t == 'T1b' || t == 'T2a'" -> t == "T1b" || t == "T2a"

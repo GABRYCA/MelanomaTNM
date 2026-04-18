@@ -3,6 +3,7 @@
     <string name="app_title">MelanomaTNM - Insubria P.D.D.M.</string>
 
     <!-- Patient -->
+    <string name="title_calculator">Calculator</string>
     <string name="title_patient_info">Patient Information</string>
     <string name="label_name">First Name</string>
     <string name="label_surname">Last Name</string>

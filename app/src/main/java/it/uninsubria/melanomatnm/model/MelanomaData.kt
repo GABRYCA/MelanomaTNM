@@ -57,8 +57,12 @@ data class StagingRule(
 
 @Serializable
 data class StagingRulesContainer(
+    @kotlinx.serialization.SerialName("t_rules")
     val tRules: List<StagingRule> = emptyList(),
+    @kotlinx.serialization.SerialName("n_rules")
     val nRules: List<StagingRule> = emptyList(),
+    @kotlinx.serialization.SerialName("m_rules")
     val mRules: List<StagingRule> = emptyList(),
+    @kotlinx.serialization.SerialName("stage_rules")
     val stageRules: List<StagingRule> = emptyList()
 )

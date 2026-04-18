@@ -7,6 +7,7 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,15 +24,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -128,35 +133,51 @@ fun MainContent(viewModel: MelanomaViewModel) {
     val successResId by viewModel.successMessageResId.collectAsState()
     val isDark by viewModel.isDarkMode.collectAsState()
 
+    // --- ANIMAZIONI PER SFONDO VIVO (Mesh Gradient) ---
+    val infiniteTransition = rememberInfiniteTransition(label = "blobs")
+    
+    // Animazione Blob 1 (Primario)
+    val blob1OffsetX by infiniteTransition.animateFloat(
+        initialValue = -100f,
+        targetValue = 100f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(8000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ), label = "blob1X"
+    )
+    val blob1OffsetY by infiniteTransition.animateFloat(
+        initialValue = -50f,
+        targetValue = 150f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(6000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ), label = "blob1Y"
+    )
+
+    // Animazione Blob 2 (Secondario/Accento)
+    val blob2OffsetX by infiniteTransition.animateFloat(
+        initialValue = 200f,
+        targetValue = -50f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(10000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ), label = "blob2X"
+    )
+    val blob2OffsetY by infiniteTransition.animateFloat(
+        initialValue = 400f,
+        targetValue = 200f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(12000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ), label = "blob2Y"
+    )
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         topBar = {
-            CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        stringResource(R.string.app_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Black,
-                        letterSpacing = 1.sp
-                    )
-                },
-                navigationIcon = {
-                    if (currentScreen !is Screen.Calculator) {
-                        IconButton(onClick = { viewModel.navigateTo(Screen.Calculator) }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                        }
-                    }
-                },
-                actions = {},
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Unspecified,
-                    navigationIconContentColor = Color.Unspecified,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface,
-                    actionIconContentColor = Color.Unspecified
-                )
-            )
+            // TopAppBar rimossa per un look più moderno e pulito. 
+            // Il titolo e la navigazione sono gestiti internamente alle schermate o tramite la bottom bar.
         }
     ) { padding ->
         Box(
@@ -165,23 +186,36 @@ fun MainContent(viewModel: MelanomaViewModel) {
                 .background(
                     Brush.verticalGradient(
                         colors = if (isDark) 
-                            listOf(Color(0xFF000000), Color(0xFF121212)) 
+                            listOf(Color(0xFF000000), Color(0xFF0A0A0A)) 
                         else 
-                            listOf(Color(0xFFFFFFFF), Color(0xFFF8F9FA))
+                            listOf(Color(0xFFFFFFFF), Color(0xFFF0F2F5))
                     )
                 )
                 .padding(top = padding.calculateTopPadding())
         ) {
-            // Decorazione Background (sfumatura diffusa)
+            // Blob 1: Primario (In alto a sinistra, movimento lento)
+            Box(
+                modifier = Modifier
+                    .size(450.dp)
+                    .offset(x = blob1OffsetX.dp - 100.dp, y = blob1OffsetY.dp - 100.dp)
+                    .background(
+                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.12f else 0.08f), 
+                        CircleShape
+                    )
+                    .blur(80.dp)
+            )
+
+            // Blob 2: Secondario (In basso a destra, movimento incrociato)
             Box(
                 modifier = Modifier
                     .size(400.dp)
-                    .offset(x = (-150).dp, y = (-100).dp)
+                    .align(Alignment.CenterEnd)
+                    .offset(x = blob2OffsetX.dp, y = blob2OffsetY.dp)
                     .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.08f else 0.04f), 
+                        MaterialTheme.colorScheme.tertiary.copy(alpha = if (isDark) 0.08f else 0.05f), 
                         CircleShape
                     )
-                    .blur(70.dp)
+                    .blur(90.dp)
             )
 
             AnimatedContent(
@@ -205,23 +239,84 @@ fun MainContent(viewModel: MelanomaViewModel) {
                     }.using(SizeTransform(clip = false))
                 }, label = "screenTransition"
             ) { screen ->
-                val bottomPadding = 110.dp
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize().padding(top = 100.dp)) { // Padding per il titolo fisso
                     when (screen) {
-                        is Screen.Calculator -> Box(modifier = Modifier.padding(bottom = bottomPadding)) {
-                            CalculatorScreen(viewModel)
-                        }
-                        is Screen.PatientsList -> Box(modifier = Modifier.padding(bottom = bottomPadding)) {
-                            PatientsListScreen(viewModel)
-                        }
-                        is Screen.PatientHistory -> Box(modifier = Modifier.padding(bottom = bottomPadding)) {
-                            PatientHistoryScreen(viewModel, screen.patient)
-                        }
+                        is Screen.Calculator -> CalculatorScreen(viewModel)
+                        is Screen.PatientsList -> PatientsListScreen(viewModel)
+                        is Screen.PatientHistory -> PatientHistoryScreen(viewModel, screen.patient)
                     }
                 }
             }
 
-            // Barra di navigazione (Senza sfumatura esterna, solo il componente fluttuante)
+            // Header Fisso trasparente con tasto indietro
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(110.dp)
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Tasto Indietro (appare solo se non siamo in Calculator)
+                    AnimatedVisibility(
+                        visible = currentScreen !is Screen.Calculator,
+                        enter = fadeIn() + slideInHorizontally(),
+                        exit = fadeOut() + slideOutHorizontally()
+                    ) {
+                        IconButton(
+                            onClick = { 
+                                if (currentScreen is Screen.PatientHistory) {
+                                    viewModel.navigateTo(Screen.PatientsList)
+                                } else {
+                                    viewModel.navigateTo(Screen.Calculator)
+                                }
+                            },
+                            modifier = Modifier.padding(end = 8.dp)
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    Column {
+                        Text(
+                            text = "Insubria P.D.D.M.",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            letterSpacing = 1.2.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "MelanomaTNM",
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Black,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+
+            // Fascia sfocata in fondo (effetto Glassmorphism esterno)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(110.dp)
+                    .align(Alignment.BottomCenter)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.Transparent,
+                                (if (isDark) Color.Black else Color.White).copy(alpha = 0.4f),
+                                (if (isDark) Color.Black else Color.White).copy(alpha = 0.7f)
+                            )
+                        )
+                    )
+                    .blur(20.dp)
+            )
+
+            // Barra di navigazione
             Box(
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) {
@@ -256,21 +351,28 @@ fun MainContent(viewModel: MelanomaViewModel) {
 
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+    // Rileviamo se il tema è scuro controllando la luminosità del background attuale
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)),
-        tonalElevation = 2.dp
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            content = content
-        )
-    }
+            .padding(vertical = 8.dp)
+            // Nero trasparente bilanciato per effetto vetro scuro (non troppo coprente)
+            .background(
+                color = if (isDark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.4f),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .border(
+                width = 0.5.dp,
+                // Bordo leggermente più vivo in Dark Mode per l'effetto riflesso del vetro
+                color = if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.08f),
+                shape = RoundedCornerShape(24.dp)
+            )
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content
+    )
 }
 
 @Composable
@@ -291,7 +393,7 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         // Header paziente
@@ -441,7 +543,7 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
             }
         }
 
-        Spacer(Modifier.height(50.dp))
+        Spacer(Modifier.height(100.dp))
     }
 }
 
@@ -631,7 +733,7 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
     val patients by viewModel.patientsList.collectAsState()
 
     LazyColumn(
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         items(patients) { patient ->
@@ -691,7 +793,7 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
 fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
     val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
     LazyColumn(
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
         item {
@@ -785,12 +887,12 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
     val isHome = currentScreen is Screen.Calculator
     val isList = currentScreen !is Screen.Calculator
 
-    // Animazione del colore di sfondo in base alla schermata e al tema
+    // Animazione del colore di sfondo solido (come richiesto)
     val backgroundColor by animateColorAsState(
         targetValue = when {
-            isDark -> Color(0xFF000000).copy(alpha = 0.75f) // Nero trasparente per Dark Mode
-            isHome -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-            else -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.85f)
+            isDark -> Color(0xFF1A1A1A) // Grigio scurissimo solido
+            isHome -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.secondaryContainer
         },
         animationSpec = tween(500),
         label = "barBackground"
@@ -802,22 +904,18 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
             .padding(bottom = 24.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
+        // Struttura principale solida
         Surface(
             modifier = Modifier
-                .width(260.dp) // Leggermente più piccola
-                .height(64.dp)
-                .shadow(
-                    20.dp,
-                    RoundedCornerShape(32.dp),
-                    spotColor = if (isDark) Color.Black else MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                ),
+                .width(210.dp) // Ridotta la larghezza da 260 a 210
+                .height(64.dp),
             shape = RoundedCornerShape(32.dp),
             color = backgroundColor,
             border = BorderStroke(
-                1.dp,
-                if (isDark) Color.White.copy(alpha = 0.1f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)
+                0.5.dp,
+                if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.08f)
             ),
-            tonalElevation = 8.dp
+            shadowElevation = 15.dp
         ) {
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val maxWidth = maxWidth
