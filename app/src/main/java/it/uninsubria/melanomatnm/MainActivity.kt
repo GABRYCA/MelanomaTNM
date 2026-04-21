@@ -7,7 +7,6 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,16 +23,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
@@ -133,7 +129,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
     val successResId by viewModel.successMessageResId.collectAsState()
     val isDark by viewModel.isDarkMode.collectAsState()
 
-    // --- ANIMAZIONI PER SFONDO VIVO (Mesh Gradient) ---
+    // ANIMAZIONI PER SFONDO VIVO (Mesh Gradient)
     val infiniteTransition = rememberInfiniteTransition(label = "blobs")
     
     // Animazione Blob 1 (Primario)
@@ -193,7 +189,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                 )
                 .padding(top = padding.calculateTopPadding())
         ) {
-            // Blob 1: Primario (In alto a sinistra, movimento lento)
+            // Primario (In alto a sinistra, movimento lento)
             Box(
                 modifier = Modifier
                     .size(450.dp)
@@ -205,7 +201,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                     .blur(80.dp)
             )
 
-            // Blob 2: Secondario (In basso a destra, movimento incrociato)
+            // Secondario (In basso a destra, movimento incrociato)
             Box(
                 modifier = Modifier
                     .size(400.dp)
