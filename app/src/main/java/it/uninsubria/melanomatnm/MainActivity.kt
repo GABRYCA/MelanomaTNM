@@ -3,6 +3,7 @@ package it.uninsubria.melanomatnm
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -51,7 +52,39 @@ import kotlin.math.max
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
+
+        // Animazione di uscita dello Splash Screen (effetto shrink + fade)
+        splashScreen.setOnExitAnimationListener { splashScreenView ->
+            val zoomOutX = android.animation.ObjectAnimator.ofFloat(
+                splashScreenView.iconView,
+                android.view.View.SCALE_X,
+                1f, 0.4f
+            )
+            val zoomOutY = android.animation.ObjectAnimator.ofFloat(
+                splashScreenView.iconView,
+                android.view.View.SCALE_Y,
+                1f, 0.4f
+            )
+            val fadeOut = android.animation.ObjectAnimator.ofFloat(
+                splashScreenView.view,
+                android.view.View.ALPHA,
+                1f, 0f
+            )
+
+            val animatorSet = android.animation.AnimatorSet()
+            animatorSet.playTogether(zoomOutX, zoomOutY, fadeOut)
+            animatorSet.duration = 600L
+            animatorSet.interpolator = android.view.animation.AnticipateInterpolator()
+            animatorSet.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    splashScreenView.remove()
+                }
+            })
+            animatorSet.start()
+        }
+
         setContent {
             val viewModel: MelanomaViewModel = viewModel()
             val isDarkMode by viewModel.isDarkMode.collectAsState()
