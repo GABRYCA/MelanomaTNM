@@ -23,3 +23,6 @@ File di **configurazione**:
 
 Nella cartella /docs sono contenuti il file PDF delle specifiche originali + features extra proposte.
 
+**Altre librerie**:
+- Parsing JSON: EvalEx
+
