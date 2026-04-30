@@ -2,6 +2,7 @@ package it.uninsubria.melanomatnm
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.animation.*
@@ -162,6 +163,14 @@ fun MainContent(viewModel: MelanomaViewModel) {
     val errorResId by viewModel.errorMessageResId.collectAsState()
     val successResId by viewModel.successMessageResId.collectAsState()
     val isDark by viewModel.isDarkMode.collectAsState()
+
+    BackHandler(enabled = currentScreen !is Screen.Calculator) {
+        if (currentScreen is Screen.PatientHistory) {
+            viewModel.navigateTo(Screen.PatientsList)
+        } else {
+            viewModel.navigateTo(Screen.Calculator)
+        }
+    }
 
     // Animazioni Sfondo
     val infiniteTransition = rememberInfiniteTransition(label = "blobs")
