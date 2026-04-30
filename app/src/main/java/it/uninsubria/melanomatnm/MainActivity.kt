@@ -42,15 +42,52 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.graphics.PathFillType
 import it.uninsubria.melanomatnm.model.*
 import it.uninsubria.melanomatnm.ui.theme.MelanomaTNMTheme
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
 import it.uninsubria.melanomatnm.viewmodel.Screen
 import java.text.SimpleDateFormat
-import java.util.*
 import kotlin.math.hypot
 import kotlin.math.max
 import androidx.compose.ui.platform.LocalLocale
+
+data class BlobState(
+    val blob1X: Float,
+    val blob1Y: Float,
+    val blob2X: Float,
+    val blob2Y: Float
+)
+
+@Composable
+fun rememberBlobState(): BlobState {
+    val infiniteTransition = rememberInfiniteTransition(label = "blobs")
+    val b1X by infiniteTransition.animateFloat(
+        initialValue = -100f,
+        targetValue = 100f,
+        animationSpec = infiniteRepeatable(tween(8000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b1X"
+    )
+    val b1Y by infiniteTransition.animateFloat(
+        initialValue = -50f,
+        targetValue = 150f,
+        animationSpec = infiniteRepeatable(tween(6000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b1Y"
+    )
+    val b2X by infiniteTransition.animateFloat(
+        initialValue = 200f,
+        targetValue = -50f,
+        animationSpec = infiniteRepeatable(tween(10000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b2X"
+    )
+    val b2Y by infiniteTransition.animateFloat(
+        initialValue = 400f,
+        targetValue = 200f,
+        animationSpec = infiniteRepeatable(tween(12000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "b2Y"
+    )
+    return BlobState(b1X, b1Y, b2X, b2Y)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -90,6 +127,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: MelanomaViewModel = viewModel()
             val isDarkMode by viewModel.isDarkMode.collectAsState()
+            val blobState = rememberBlobState()
 
             // Stati per la gestione della transizione
             var themeState by remember { mutableStateOf(isDarkMode) }
@@ -101,7 +139,6 @@ class MainActivity : ComponentActivity() {
                 animationSpec = tween(1000, easing = FastOutSlowInEasing),
                 finishedListener = {
                     if (it == 1f) {
-                        previousThemeState = themeState
                         isAnimating = false
                     }
                 }, label = "liquidReveal"
@@ -116,38 +153,40 @@ class MainActivity : ComponentActivity() {
             }
 
             Box(Modifier.fillMaxSize()) {
-                // Tema precedente (o quello corrente se non stiamo animando)
-                MelanomaTNMTheme(darkTheme = if (isAnimating) previousThemeState else isDarkMode) {
+                // Tema base: quello NUOVO (già attivo o che sta per diventarlo)
+                MelanomaTNMTheme(darkTheme = themeState) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        MainContent(viewModel)
+                        MainContent(viewModel, themeState, blobState)
                     }
                 }
 
                 if (isAnimating) {
-                    // Il nuovo tema che viene rivelato con un cerchio espandibile
-                    MelanomaTNMTheme(darkTheme = themeState) {
+                    // Il tema precedente viene rimpicciolito/ritagliato per rivelare il nuovo
+                    MelanomaTNMTheme(darkTheme = previousThemeState) {
                         Surface(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .drawWithContent {
-                                    // Punto di origine: l'angolo in alto a destra (dove c'è il pulsante del tema)
                                     val center = Offset(size.width - 48.dp.toPx(), 48.dp.toPx())
                                     val maxRadius = hypot(
                                         max(center.x, size.width - center.x),
                                         max(center.y, size.height - center.y)
                                     )
+                                    // Creiamo un buco che si espande nel vecchio tema
                                     clipPath(Path().apply {
+                                        addRect(Rect(0f, 0f, size.width, size.height))
                                         addOval(Rect(center, maxRadius * revealProgress.value))
+                                        fillType = PathFillType.EvenOdd
                                     }) {
                                         this@drawWithContent.drawContent()
                                     }
                                 },
                             color = MaterialTheme.colorScheme.background
                         ) {
-                            MainContent(viewModel)
+                            MainContent(viewModel, previousThemeState, blobState)
                         }
                     }
                 }
@@ -158,11 +197,10 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainContent(viewModel: MelanomaViewModel) {
+fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobState) {
     val currentScreen by viewModel.currentScreen.collectAsState()
     val errorResId by viewModel.errorMessageResId.collectAsState()
     val successResId by viewModel.successMessageResId.collectAsState()
-    val isDark by viewModel.isDarkMode.collectAsState()
 
     BackHandler(enabled = currentScreen !is Screen.Calculator) {
         if (currentScreen is Screen.PatientHistory) {
@@ -171,45 +209,6 @@ fun MainContent(viewModel: MelanomaViewModel) {
             viewModel.navigateTo(Screen.Calculator)
         }
     }
-
-    // Animazioni Sfondo
-    val infiniteTransition = rememberInfiniteTransition(label = "blobs")
-    
-    // Animazione Blob 1
-    val blob1OffsetX by infiniteTransition.animateFloat(
-        initialValue = -100f,
-        targetValue = 100f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(8000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ), label = "blob1X"
-    )
-    val blob1OffsetY by infiniteTransition.animateFloat(
-        initialValue = -50f,
-        targetValue = 150f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(6000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ), label = "blob1Y"
-    )
-
-    // Animazione Blob 2
-    val blob2OffsetX by infiniteTransition.animateFloat(
-        initialValue = 200f,
-        targetValue = -50f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(10000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ), label = "blob2X"
-    )
-    val blob2OffsetY by infiniteTransition.animateFloat(
-        initialValue = 400f,
-        targetValue = 200f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ), label = "blob2Y"
-    )
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -235,7 +234,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
             Box(
                 modifier = Modifier
                     .size(450.dp)
-                    .offset(x = blob1OffsetX.dp - 100.dp, y = blob1OffsetY.dp - 100.dp)
+                    .offset(x = blobState.blob1X.dp - 100.dp, y = blobState.blob1Y.dp - 100.dp)
                     .background(
                         MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.12f else 0.08f), 
                         CircleShape
@@ -248,7 +247,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                 modifier = Modifier
                     .size(400.dp)
                     .align(Alignment.CenterEnd)
-                    .offset(x = blob2OffsetX.dp, y = blob2OffsetY.dp)
+                    .offset(x = blobState.blob2X.dp, y = blobState.blob2Y.dp)
                     .background(
                         MaterialTheme.colorScheme.tertiary.copy(alpha = if (isDark) 0.08f else 0.05f), 
                         CircleShape
@@ -358,7 +357,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
             Box(
                 modifier = Modifier.align(Alignment.BottomCenter)
             ) {
-                ModernBottomBar(viewModel)
+                ModernBottomBar(viewModel, isDark)
             }
 
             // Dialoghi
@@ -915,9 +914,8 @@ fun SedeMetastasi.toResId(): Int = when (this) {
 }
 
 @Composable
-fun ModernBottomBar(viewModel: MelanomaViewModel) {
+fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
     val currentScreen by viewModel.currentScreen.collectAsState()
-    val isDark by viewModel.isDarkMode.collectAsState()
 
     val isHome = currentScreen is Screen.Calculator
     val isList = currentScreen !is Screen.Calculator
