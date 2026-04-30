@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">MelanomaTNM</string>
-    <string name="app_title">MelanomaTNM - Insubria P.D.D.M.</string>
+    <string name="app_title">MelanomaTNM - Insubria P.D.M.</string>
+    <string name="label_insubria">Insubria P.D.M.</string>
+    <string name="date_format">dd MMM yyyy</string>
 
     <!-- Paziente -->
     <string name="title_calculator">Calcolatore</string>

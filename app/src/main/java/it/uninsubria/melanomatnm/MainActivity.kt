@@ -49,13 +49,14 @@ import java.text.SimpleDateFormat
 import java.util.*
 import kotlin.math.hypot
 import kotlin.math.max
+import androidx.compose.ui.platform.LocalLocale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
 
-        // Animazione di uscita dello Splash Screen (effetto shrink + fade)
+        // Animazione dello Splash Screen
         splashScreen.setOnExitAnimationListener { splashScreenView ->
             val zoomOutX = android.animation.ObjectAnimator.ofFloat(
                 splashScreenView.iconView,
@@ -89,7 +90,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: MelanomaViewModel = viewModel()
             val isDarkMode by viewModel.isDarkMode.collectAsState()
 
-            // Stati per la gestione della transizione "Liquid Reveal" (Circular Reveal)
+            // Stati per la gestione della transizione
             var themeState by remember { mutableStateOf(isDarkMode) }
             var previousThemeState by remember { mutableStateOf(isDarkMode) }
             var isAnimating by remember { mutableStateOf(false) }
@@ -114,7 +115,7 @@ class MainActivity : ComponentActivity() {
             }
 
             Box(Modifier.fillMaxSize()) {
-                // Livello Inferiore: Il tema precedente (o quello corrente se non stiamo animando)
+                // Tema precedente (o quello corrente se non stiamo animando)
                 MelanomaTNMTheme(darkTheme = if (isAnimating) previousThemeState else isDarkMode) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
@@ -125,7 +126,7 @@ class MainActivity : ComponentActivity() {
                 }
 
                 if (isAnimating) {
-                    // Livello Superiore: Il nuovo tema che viene rivelato con un cerchio espandibile
+                    // Il nuovo tema che viene rivelato con un cerchio espandibile
                     MelanomaTNMTheme(darkTheme = themeState) {
                         Surface(
                             modifier = Modifier
@@ -162,10 +163,10 @@ fun MainContent(viewModel: MelanomaViewModel) {
     val successResId by viewModel.successMessageResId.collectAsState()
     val isDark by viewModel.isDarkMode.collectAsState()
 
-    // ANIMAZIONI PER SFONDO VIVO (Mesh Gradient)
+    // Animazioni Sfondo
     val infiniteTransition = rememberInfiniteTransition(label = "blobs")
     
-    // Animazione Blob 1 (Primario)
+    // Animazione Blob 1
     val blob1OffsetX by infiniteTransition.animateFloat(
         initialValue = -100f,
         targetValue = 100f,
@@ -183,7 +184,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
         ), label = "blob1Y"
     )
 
-    // Animazione Blob 2 (Secondario/Accento)
+    // Animazione Blob 2
     val blob2OffsetX by infiniteTransition.animateFloat(
         initialValue = 200f,
         targetValue = -50f,
@@ -205,8 +206,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent,
         topBar = {
-            // TopAppBar rimossa per un look più moderno e pulito. 
-            // Il titolo e la navigazione sono gestiti internamente alle schermate o tramite la bottom bar.
+            // Niente, c'era una volta...
         }
     ) { padding ->
         Box(
@@ -222,7 +222,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                 )
                 .padding(top = padding.calculateTopPadding())
         ) {
-            // Primario (In alto a sinistra, movimento lento)
+            // Primario
             Box(
                 modifier = Modifier
                     .size(450.dp)
@@ -234,7 +234,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                     .blur(80.dp)
             )
 
-            // Secondario (In basso a destra, movimento incrociato)
+            // Secondario
             Box(
                 modifier = Modifier
                     .size(400.dp)
@@ -268,7 +268,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                     }.using(SizeTransform(clip = false))
                 }, label = "screenTransition"
             ) { screen ->
-                Box(modifier = Modifier.fillMaxSize().padding(top = 100.dp)) { // Padding per il titolo fisso
+                Box(modifier = Modifier.fillMaxSize().padding(top = 100.dp)) {
                     when (screen) {
                         is Screen.Calculator -> CalculatorScreen(viewModel)
                         is Screen.PatientsList -> PatientsListScreen(viewModel)
@@ -277,7 +277,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                 }
             }
 
-            // Header Fisso trasparente con tasto indietro
+            // Header trasparente con tasto indietro
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -303,7 +303,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.btn_back),
                                 tint = MaterialTheme.colorScheme.primary
                             )
                         }
@@ -311,14 +311,14 @@ fun MainContent(viewModel: MelanomaViewModel) {
 
                     Column {
                         Text(
-                            text = "Insubria P.D.D.M.",
+                            text = stringResource(R.string.label_insubria),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                             letterSpacing = 1.2.sp,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = "MelanomaTNM",
+                            text = stringResource(R.string.app_name),
                             style = MaterialTheme.typography.headlineMedium,
                             fontWeight = FontWeight.Black,
                             color = MaterialTheme.colorScheme.onSurface
@@ -327,7 +327,7 @@ fun MainContent(viewModel: MelanomaViewModel) {
                 }
             }
 
-            // Fascia sfocata in fondo (effetto Glassmorphism esterno)
+            // Fascia sfocata in fondo
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -380,21 +380,18 @@ fun MainContent(viewModel: MelanomaViewModel) {
 
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    // Rileviamo se il tema è scuro controllando la luminosità del background attuale
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp)
-            // Nero trasparente bilanciato per effetto vetro scuro (non troppo coprente)
             .background(
                 color = if (isDark) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.4f),
                 shape = RoundedCornerShape(24.dp)
             )
             .border(
                 width = 0.5.dp,
-                // Bordo leggermente più vivo in Dark Mode per l'effetto riflesso del vetro
                 color = if (isDark) Color.White.copy(alpha = 0.15f) else Color.Black.copy(alpha = 0.08f),
                 shape = RoundedCornerShape(24.dp)
             )
@@ -820,7 +817,7 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
 
 @Composable
 fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
-    val dateFormat = SimpleDateFormat("dd MMM yyyy", Locale.getDefault())
+    val dateFormat = SimpleDateFormat(stringResource(R.string.date_format), LocalLocale.current.platformLocale)
     LazyColumn(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -916,10 +913,9 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
     val isHome = currentScreen is Screen.Calculator
     val isList = currentScreen !is Screen.Calculator
 
-    // Animazione del colore di sfondo solido (come richiesto)
     val backgroundColor by animateColorAsState(
         targetValue = when {
-            isDark -> Color(0xFF1A1A1A) // Grigio scurissimo solido
+            isDark -> Color(0xFF1A1A1A)
             isHome -> MaterialTheme.colorScheme.primaryContainer
             else -> MaterialTheme.colorScheme.secondaryContainer
         },
@@ -933,10 +929,9 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
             .padding(bottom = 24.dp),
         contentAlignment = Alignment.BottomCenter
     ) {
-        // Struttura principale solida
         Surface(
             modifier = Modifier
-                .width(210.dp) // Ridotta la larghezza da 260 a 210
+                .width(210.dp)
                 .height(64.dp),
             shape = RoundedCornerShape(32.dp),
             color = backgroundColor,
@@ -950,7 +945,6 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
                 val maxWidth = maxWidth
                 val itemWidth = maxWidth / 3
 
-                // Pallino Liquido (Background animato)
                 val targetTargetX = if (isHome) itemWidth else itemWidth * 2
                 
                 val animX by animateDpAsState(
@@ -962,7 +956,6 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
                     label = "liquidX"
                 )
 
-                // L'indicatore "Liquido" che segue l'icona
                 Box(
                     modifier = Modifier
                         .offset(x = animX)
@@ -984,7 +977,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
                     horizontalArrangement = Arrangement.SpaceAround,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 1. TEMA (Sinistra)
+                    // TEMA
                     Box(
                         modifier = Modifier.weight(1f),
                         contentAlignment = Alignment.Center
@@ -999,7 +992,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
                         }
                     }
 
-                    // 2. HOME (Centro)
+                    // HOME
                     val homeScale by animateFloatAsState(if (isHome) 1.2f else 1f, label = "homeScale")
                     Box(
                         modifier = Modifier
@@ -1021,7 +1014,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel) {
                         )
                     }
 
-                    // 3. STORICO (Destra)
+                    // STORICO
                     val listScale by animateFloatAsState(if (isList) 1.2f else 1f, label = "listScale")
                     Box(
                         modifier = Modifier

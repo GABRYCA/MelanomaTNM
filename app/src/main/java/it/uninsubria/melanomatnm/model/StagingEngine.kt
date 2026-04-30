@@ -79,6 +79,8 @@ object StagingEngine {
         val stageContext = mapOf("t" to t, "n" to n, "m" to m)
         val stadio = findMatch(container.stageRules, stageContext) ?: "Indeterminato"
 
+        val stadioResId = if (stadio == "Indeterminato") R.string.stage_indeterminate else null
+
         val followUpResId = when (stadio) {
             "0", "IA" -> R.string.fu_annual
             "IB", "IIA", "IIB", "IIC" -> R.string.fu_6months
@@ -91,7 +93,8 @@ object StagingEngine {
             categoriaT = t,
             categoriaN = n,
             categoriaM = finalM,
-            stadioComplessivo = stadio,
+            stadioComplessivo = if (stadioResId == null) stadio else null,
+            stadioComplessivoResId = stadioResId,
             followUpResId = followUpResId,
             explanationT = explanationT,
             explanationN = explanationN,
