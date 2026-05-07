@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -316,6 +317,15 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                             )
                         }
                     }
+
+                    // Logo applicazione
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_launcher_playstore),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .padding(end = 12.dp)
+                    )
 
                     Column {
                         Text(
