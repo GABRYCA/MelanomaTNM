@@ -67,7 +67,7 @@ object StagingEngine {
         // Categoria M
         val m = findMatch(container.mRules, variables) ?: "Mx"
         getExplanationResId(container.mRules, m)?.let { explanationM.add(it) }
-        
+
         // Suffisso LDH per M
         val finalM = if (input.metastasiDistanza) {
             val ldhSuffix = if (input.ldhElevato) "(1)" else "(0)"
@@ -111,11 +111,12 @@ object StagingEngine {
 
     private fun evaluate(condition: String, variables: Map<String, Any>): Boolean {
         return try {
-            val processed = condition.replace(Regex("""(\w+)\.startsWith\((.*?)\)"""), "STARTS_WITH($1, $2)")
-                .replace("'", "\"")
-            
+            val processed =
+                condition.replace(Regex("""(\w+)\.startsWith\((.*?)\)"""), "STARTS_WITH($1, $2)")
+                    .replace("'", "\"")
+
             val expression = Expression(processed, stagingConfig).withValues(variables)
-            
+
             expression.evaluate().booleanValue
         } catch (e: Exception) {
             Log.e("StagingEngine", "Errore valutazione condizione: $condition", e)

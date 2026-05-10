@@ -223,9 +223,9 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = if (isDark) 
-                            listOf(Color(0xFF000000), Color(0xFF0A0A0A)) 
-                        else 
+                        colors = if (isDark)
+                            listOf(Color(0xFF000000), Color(0xFF0A0A0A))
+                        else
                             listOf(Color(0xFFFFFFFF), Color(0xFFF0F2F5))
                     )
                 )
@@ -237,7 +237,7 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                     .size(450.dp)
                     .offset(x = blobState.blob1X.dp - 100.dp, y = blobState.blob1Y.dp - 100.dp)
                     .background(
-                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.12f else 0.08f), 
+                        MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.12f else 0.08f),
                         CircleShape
                     )
                     .blur(80.dp)
@@ -250,7 +250,7 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                     .align(Alignment.CenterEnd)
                     .offset(x = blobState.blob2X.dp, y = blobState.blob2Y.dp)
                     .background(
-                        MaterialTheme.colorScheme.tertiary.copy(alpha = if (isDark) 0.08f else 0.05f), 
+                        MaterialTheme.colorScheme.tertiary.copy(alpha = if (isDark) 0.08f else 0.05f),
                         CircleShape
                     )
                     .blur(90.dp)
@@ -277,7 +277,9 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                     }.using(SizeTransform(clip = false))
                 }, label = "screenTransition"
             ) { screen ->
-                Box(modifier = Modifier.fillMaxSize().padding(top = 100.dp)) {
+                Box(modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = 100.dp)) {
                     when (screen) {
                         is Screen.Calculator -> CalculatorScreen(viewModel)
                         is Screen.PatientsList -> PatientsListScreen(viewModel)
@@ -301,7 +303,7 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                         exit = fadeOut() + slideOutHorizontally()
                     ) {
                         IconButton(
-                            onClick = { 
+                            onClick = {
                                 if (currentScreen is Screen.PatientHistory) {
                                     viewModel.navigateTo(Screen.PatientsList)
                                 } else {
@@ -815,7 +817,7 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
                         Text(
                             stringResource(
                                 R.string.label_stage,
-                                patient.history.lastOrNull()?.result?.stadioComplessivo
+                                patient.history.firstOrNull()?.result?.stadioComplessivo
                                     ?: stringResource(R.string.label_not_available)
                             ),
                             style = MaterialTheme.typography.bodySmall,
@@ -835,7 +837,8 @@ fun PatientsListScreen(viewModel: MelanomaViewModel) {
 
 @Composable
 fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
-    val dateFormat = SimpleDateFormat(stringResource(R.string.date_format), LocalLocale.current.platformLocale)
+    val dateFormat =
+        SimpleDateFormat(stringResource(R.string.date_format), LocalLocale.current.platformLocale)
     LazyColumn(
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 100.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
@@ -853,7 +856,7 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
-        items(patient.history.sortedByDescending { it.timestamp }) { record ->
+        items(patient.history) { record ->
             GlassCard {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -963,7 +966,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                 val itemWidth = maxWidth / 3
 
                 val targetTargetX = if (isHome) itemWidth else itemWidth * 2
-                
+
                 val animX by animateDpAsState(
                     targetValue = targetTargetX,
                     animationSpec = spring(
@@ -983,7 +986,9 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                         modifier = Modifier
                             .size(44.dp)
                             .background(
-                                (if (isDark) Color.White else MaterialTheme.colorScheme.surface).copy(alpha = 0.15f),
+                                (if (isDark) Color.White else MaterialTheme.colorScheme.surface).copy(
+                                    alpha = 0.15f
+                                ),
                                 CircleShape
                             )
                     )
@@ -1010,7 +1015,10 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                     }
 
                     // HOME
-                    val homeScale by animateFloatAsState(if (isHome) 1.2f else 1f, label = "homeScale")
+                    val homeScale by animateFloatAsState(
+                        if (isHome) 1.2f else 1f,
+                        label = "homeScale"
+                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -1024,7 +1032,9 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                         Icon(
                             Icons.Default.Home,
                             contentDescription = null,
-                            tint = if (isHome) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(alpha = 0.4f) else MaterialTheme.colorScheme.onSurfaceVariant),
+                            tint = if (isHome) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(
+                                alpha = 0.4f
+                            ) else MaterialTheme.colorScheme.onSurfaceVariant),
                             modifier = Modifier
                                 .size(24.dp)
                                 .graphicsLayer(scaleX = homeScale, scaleY = homeScale)
@@ -1032,7 +1042,10 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                     }
 
                     // STORICO
-                    val listScale by animateFloatAsState(if (isList) 1.2f else 1f, label = "listScale")
+                    val listScale by animateFloatAsState(
+                        if (isList) 1.2f else 1f,
+                        label = "listScale"
+                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)
@@ -1046,7 +1059,9 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                         Icon(
                             Icons.Default.Group,
                             contentDescription = null,
-                            tint = if (isList) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(alpha = 0.4f) else MaterialTheme.colorScheme.onSurfaceVariant),
+                            tint = if (isList) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(
+                                alpha = 0.4f
+                            ) else MaterialTheme.colorScheme.onSurfaceVariant),
                             modifier = Modifier
                                 .size(24.dp)
                                 .graphicsLayer(scaleX = listScale, scaleY = listScale)

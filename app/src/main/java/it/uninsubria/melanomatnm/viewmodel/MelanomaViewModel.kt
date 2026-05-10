@@ -80,7 +80,16 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
             try {
                 val snapshot = db.collection("patients").get().await()
                 val patients = snapshot.documents.mapNotNull { it.toObject(Patient::class.java) }
-                _patientsList.value = patients.sortedBy { it.surname }
+
+                val sortedPatients = patients.map { patient ->
+                    patient.copy(history = patient.history.sortedByDescending { it.timestamp })
+                }.sortedWith(
+                    compareByDescending<Patient> { it.history.firstOrNull()?.timestamp }
+                        .thenBy { it.surname }
+                        .thenBy { it.name }
+                )
+
+                _patientsList.value = sortedPatients
             } catch (_: Exception) {
                 _errorMessageResId.value = R.string.error_unexpected
             }
@@ -116,15 +125,16 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
 
             val input = MelanomaInput(
                 breslow, ulcerazioneInput.value, linfonodi, rilevazioneInput.value,
-                inTransitInput.value, metastasiDistanzaInput.value, 
-                if (metastasiDistanzaInput.value) sedeMetastasiInput.value else null, 
+                inTransitInput.value, metastasiDistanzaInput.value,
+                if (metastasiDistanzaInput.value) sedeMetastasiInput.value else null,
                 ldhElevatoInput.value
             )
-            
+
             // Caricamento regole da JSON
-            val rulesJson = getApplication<Application>().resources.openRawResource(R.raw.melanoma_rules)
-                .bufferedReader().use { it.readText() }
-            
+            val rulesJson =
+                getApplication<Application>().resources.openRawResource(R.raw.melanoma_rules)
+                    .bufferedReader().use { it.readText() }
+
             _stagingResult.value = StagingEngine.calculate(input, rulesJson)
             _errorMessageResId.value = null
         } catch (_: Exception) {
@@ -218,13 +228,14 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
                 val updatedHistory = patient.history.filter { it.id != record.id }
                 db.collection("patients").document(patient.id)
                     .update("history", updatedHistory).await()
-                
+
                 // Aggiorna stato locale in modo reattivo per coincidere con la UI
-                val updatedPatient = patient.copy(history = updatedHistory)
+                val updatedPatient =
+                    patient.copy(history = updatedHistory.sortedByDescending { it.timestamp })
                 if (_currentScreen.value is Screen.PatientHistory) {
                     _currentScreen.value = Screen.PatientHistory(updatedPatient)
                 }
-                
+
                 _successMessageResId.value = R.string.msg_deleted_success
                 fetchPatients()
             } catch (_: Exception) {
@@ -244,11 +255,16 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
         metastasiDistanzaInput.value = record.input.metastasiDistanza
         sedeMetastasiInput.value = record.input.sedeMetastasi ?: SedeMetastasi.CUTE_LONTANA
         ldhElevatoInput.value = record.input.ldhElevato
-        
+
         _stagingResult.value = record.result
         navigateTo(Screen.Calculator)
     }
 
-    fun clearError() { _errorMessageResId.value = null }
-    fun clearSuccess() { _successMessageResId.value = null }
+    fun clearError() {
+        _errorMessageResId.value = null
+    }
+
+    fun clearSuccess() {
+        _successMessageResId.value = null
+    }
 }
