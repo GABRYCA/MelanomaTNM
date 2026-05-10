@@ -97,16 +97,39 @@ class MainActivity : ComponentActivity() {
 
         // Animazione dello Splash Screen
         splashScreen.setOnExitAnimationListener { splashScreenView ->
+            // Cerchiamo tutte le viste che non sono l'icona centrale
+            val allViews = mutableListOf<android.view.View>()
+            val root = splashScreenView.view as? android.view.ViewGroup
+            if (root != null) {
+                for (i in 0 until root.childCount) {
+                    val child = root.getChildAt(i)
+                    if (child != splashScreenView.iconView) {
+                        allViews.add(child)
+                    }
+                }
+            }
+
+            // Animazione Icona Centrale (Zoom in -> Zoom out)
             val zoomOutX = android.animation.ObjectAnimator.ofFloat(
                 splashScreenView.iconView,
                 android.view.View.SCALE_X,
-                1f, 0.4f
+                1f, 0f
             )
             val zoomOutY = android.animation.ObjectAnimator.ofFloat(
                 splashScreenView.iconView,
                 android.view.View.SCALE_Y,
-                1f, 0.4f
+                1f, 0f
             )
+
+            // Animazione per tutto il resto (Branding, ecc.) con lo STESSO effetto
+            val otherAnimators = mutableListOf<android.animation.Animator>()
+            allViews.forEach { view ->
+                otherAnimators.add(android.animation.ObjectAnimator.ofFloat(view, android.view.View.ALPHA, 1f, 0f))
+                otherAnimators.add(android.animation.ObjectAnimator.ofFloat(view, android.view.View.SCALE_X, 1f, 0f))
+                otherAnimators.add(android.animation.ObjectAnimator.ofFloat(view, android.view.View.SCALE_Y, 1f, 0f))
+            }
+
+            // Dissolvenza sfondo totale
             val fadeOut = android.animation.ObjectAnimator.ofFloat(
                 splashScreenView.view,
                 android.view.View.ALPHA,
@@ -114,7 +137,10 @@ class MainActivity : ComponentActivity() {
             )
 
             val animatorSet = android.animation.AnimatorSet()
-            animatorSet.playTogether(zoomOutX, zoomOutY, fadeOut)
+            val allAnimators = mutableListOf<android.animation.Animator>(zoomOutX, zoomOutY, fadeOut)
+            allAnimators.addAll(otherAnimators)
+            
+            animatorSet.playTogether(allAnimators)
             animatorSet.duration = 600L
             animatorSet.interpolator = android.view.animation.AnticipateInterpolator()
             animatorSet.addListener(object : android.animation.AnimatorListenerAdapter() {
@@ -585,14 +611,24 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                 onClick = { viewModel.salvaPaziente() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp),
+                    .height(60.dp)
+                    .background(
+                        Brush.linearGradient(
+                            listOf(
+                                Color(0xFF351C59), // Viola leggermente più scuro della card
+                                Color(0xFF421024)  // Rosa leggermente più scuro della card
+                            )
+                        ),
+                        RoundedCornerShape(30.dp)
+                    ),
                 shape = RoundedCornerShape(30.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                contentPadding = PaddingValues(),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
             ) {
                 Text(
                     stringResource(R.string.btn_save_patient),
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = Color.White,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -943,11 +979,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
     val isList = currentScreen !is Screen.Calculator
 
     val backgroundColor by animateColorAsState(
-        targetValue = when {
-            isDark -> Color(0xFF1A1A1A)
-            isHome -> MaterialTheme.colorScheme.primaryContainer
-            else -> MaterialTheme.colorScheme.secondaryContainer
-        },
+        targetValue = if (isDark) Color(0xFF16111C) else MaterialTheme.colorScheme.primaryContainer,
         animationSpec = tween(500),
         label = "barBackground"
     )

@@ -6,8 +6,8 @@
     <color name="glass_surface">#CC1C2533</color>
     <color name="glass_border">#33FFFFFF</color>
 
-    <color name="accent_primary">#47A1FF</color>
-    <color name="accent_secondary">#79C0FF</color>
+    <color name="accent_primary">#3B1F63</color>
+    <color name="accent_secondary">#6B1B3C</color>
     <color name="accent_tertiary">#BC8CFF</color>
 
     <color name="text_primary">#F0F6FC</color>
@@ -18,15 +18,15 @@
     <color name="error_glow">#DA3633</color>
 
     <!-- Material 3 Dark Palette -->
-    <color name="dark_primary">#47A1FF</color>
-    <color name="dark_on_primary">#001D3D</color>
-    <color name="dark_primary_container">#004A99</color>
-    <color name="dark_on_primary_container">#D1E4FF</color>
+    <color name="dark_primary">#BC8CFF</color>
+    <color name="dark_on_primary">#2D005D</color>
+    <color name="dark_primary_container">#3B1F63</color>
+    <color name="dark_on_primary_container">#F0E0FF</color>
 
-    <color name="dark_secondary">#79C0FF</color>
-    <color name="dark_on_secondary">#003354</color>
-    <color name="dark_secondary_container">#004C6D</color>
-    <color name="dark_on_secondary_container">#C2E8FF</color>
+    <color name="dark_secondary">#6B1B3C</color>
+    <color name="dark_on_secondary">#FFFFFF</color>
+    <color name="dark_secondary_container">#4A1228</color>
+    <color name="dark_on_secondary_container">#F2D5DE</color>
 
     <!-- Mancanti precedentemente -->
     <color name="dark_background">#080C10</color>
@@ -38,15 +38,15 @@
     <color name="dark_on_error">#690005</color>
 
     <!-- Material 3 Light Palette -->
-    <color name="light_primary">#0061A4</color>
+    <color name="light_primary">#3B1F63</color>
     <color name="light_on_primary">#FFFFFF</color>
-    <color name="light_primary_container">#D1E4FF</color>
-    <color name="light_on_primary_container">#001D36</color>
+    <color name="light_primary_container">#F0E0FF</color>
+    <color name="light_on_primary_container">#2D005D</color>
 
-    <color name="light_secondary">#535F70</color>
+    <color name="light_secondary">#6B1B3C</color>
     <color name="light_on_secondary">#FFFFFF</color>
-    <color name="light_secondary_container">#D7E3F7</color>
-    <color name="light_on_secondary_container">#101C2B</color>
+    <color name="light_secondary_container">#F2D5DE</color>
+    <color name="light_on_secondary_container">#25121B</color>
 
     <color name="light_background">#F8F9FA</color>
     <color name="light_surface">#FFFFFF</color>
