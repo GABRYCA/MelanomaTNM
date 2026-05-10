@@ -277,9 +277,11 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                     }.using(SizeTransform(clip = false))
                 }, label = "screenTransition"
             ) { screen ->
-                Box(modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = 100.dp)) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(top = 100.dp)
+                ) {
                     when (screen) {
                         is Screen.Calculator -> CalculatorScreen(viewModel)
                         is Screen.PatientsList -> PatientsListScreen(viewModel)
@@ -295,12 +297,19 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                     .height(110.dp)
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Tasto Indietro (appare solo se non siamo in Calculator)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.animateContentSize()
+                ) {
+                    // Tasto Indietro
                     AnimatedVisibility(
                         visible = currentScreen !is Screen.Calculator,
-                        enter = fadeIn() + slideInHorizontally(),
-                        exit = fadeOut() + slideOutHorizontally()
+                        enter = fadeIn(tween(500)) + slideInHorizontally(tween(500)) { -it } + expandHorizontally(
+                            tween(500)
+                        ),
+                        exit = fadeOut(tween(500)) + slideOutHorizontally(tween(500)) { -it } + shrinkHorizontally(
+                            tween(500)
+                        )
                     ) {
                         IconButton(
                             onClick = {
