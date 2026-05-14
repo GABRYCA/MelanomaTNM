@@ -26,3 +26,8 @@ Nella cartella /docs sono contenuti il file PDF delle specifiche originali + fea
 **Altre librerie**:
 - Parsing JSON: EvalEx
 
+**Prototipo Base (Design)**:
+- Figma: https://www.figma.com/design/Oh6C6VAxA1zgTa3y9gWweL/Progetto?node-id=0-1&t=gXFQT9GdLFGqEUzq-1 (sola lettura)
+
+Nota: Per FIGMA, il progetto nella cartella /prototipo richiede che siano installati
+su windows i font "Google Sans" ufficiali.
