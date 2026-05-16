@@ -250,7 +250,11 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                 targetState = currentScreen,
                 modifier = Modifier.fillMaxSize(),
                 transitionSpec = {
-                    if (targetState is Screen.Calculator) {
+                    val isGoingBack = (initialState is Screen.PatientHistory && targetState is Screen.PatientsList) ||
+                            (initialState is Screen.PatientsList && targetState is Screen.Calculator) ||
+                            (initialState is Screen.PatientHistory && targetState is Screen.Calculator)
+
+                    if (isGoingBack) {
                         (slideInHorizontally(animationSpec = tween(500)) { -it } + fadeIn(
                             animationSpec = tween(500)
                         )) togetherWith
