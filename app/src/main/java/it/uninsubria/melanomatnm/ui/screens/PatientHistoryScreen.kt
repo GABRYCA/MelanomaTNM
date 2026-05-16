@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
@@ -43,18 +44,12 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
         }
         items(patient.history) { record ->
             GlassCard {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        dateFormat.format(record.timestamp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
+                Box(modifier = Modifier.fillMaxWidth()) {
                     IconButton(
                         onClick = { viewModel.deleteRecord(patient, record) },
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier
+                            .size(24.dp)
+                            .align(Alignment.TopEnd)
                     ) {
                         Icon(
                             Icons.Default.Close,
@@ -63,41 +58,56 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
                             modifier = Modifier.size(16.dp)
                         )
                     }
-                }
-                Text(
-                    record.result.stadioComplessivo ?: stringResource(R.string.label_not_available),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    stringResource(
-                        R.string.label_tnm,
-                        record.result.categoriaT,
-                        record.result.categoriaN,
-                        record.result.categoriaM
-                    ),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Button(
-                    onClick = { viewModel.loadRecord(record, patient) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary.copy(
-                            alpha = 0.1f
+
+                    Column(modifier = Modifier.padding(top = 0.dp)) {
+                        Text(
+                            record.result.stadioComplessivo ?: stringResource(R.string.label_not_available),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                    ),
-                    border = BorderStroke(
-                        1.dp,
-                        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
-                    )
+                        Text(
+                            stringResource(
+                                R.string.label_tnm,
+                                record.result.categoriaT,
+                                record.result.categoriaN,
+                                record.result.categoriaM
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        stringResource(R.string.btn_load),
-                        color = MaterialTheme.colorScheme.primary
+                        dateFormat.format(record.timestamp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
                     )
+                    Button(
+                        onClick = { viewModel.loadRecord(record, patient) },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(
+                                alpha = 0.1f
+                            )
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                        )
+                    ) {
+                        Text(
+                            stringResource(R.string.btn_load),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                 }
             }
         }

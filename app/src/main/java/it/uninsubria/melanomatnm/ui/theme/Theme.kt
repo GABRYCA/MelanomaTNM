@@ -21,6 +21,7 @@ fun darkMelanomaColorScheme(): ColorScheme {
         surface = DarkSurface,
         onBackground = DarkOnBackground,
         onSurface = DarkOnSurface,
+        onSurfaceVariant = DarkOnSurface.copy(alpha = 0.7f),
         error = DarkError,
         onError = DarkOnError
     )
@@ -41,6 +42,7 @@ fun lightMelanomaColorScheme(): ColorScheme {
         surface = LightSurface,
         onBackground = LightOnBackground,
         onSurface = LightOnSurface,
+        onSurfaceVariant = LightOnSurface.copy(alpha = 0.7f),
         error = LightError,
         onError = LightOnError
     )
