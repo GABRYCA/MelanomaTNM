@@ -1,5 +1,6 @@
 package it.uninsubria.melanomatnm.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,7 +18,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -133,81 +133,100 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
         // Sezione M
         GlassCard {
             SectionHeader(Icons.Default.Public, stringResource(R.string.title_distant_metastasis))
-            ModernSwitch(
-                checked = metastasiDistanza,
-                onCheckedChange = { viewModel.metastasiDistanzaInput.value = it },
-                label = stringResource(R.string.label_distant_metastasis_present)
-            )
+            Column {
+                ModernSwitch(
+                    checked = metastasiDistanza,
+                    onCheckedChange = { viewModel.metastasiDistanzaInput.value = it },
+                    label = stringResource(R.string.label_distant_metastasis_present)
+                )
 
-            if (metastasiDistanza) {
-                Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SedeMetastasi.entries.forEach { sede ->
-                        ModernChip(
-                            selected = sedeMetastasi == sede,
-                            onClick = { viewModel.sedeMetastasiInput.value = sede },
-                            label = stringResource(sede.toResId())
+                AnimatedVisibility(visible = metastasiDistanza) {
+                    Column(
+                        modifier = Modifier.padding(top = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SedeMetastasi.entries.forEach { sede ->
+                                ModernChip(
+                                    selected = sedeMetastasi == sede,
+                                    onClick = { viewModel.sedeMetastasiInput.value = sede },
+                                    label = stringResource(sede.toResId())
+                                )
+                            }
+                        }
+                        ModernCheckbox(
+                            checked = ldhElevato,
+                            onCheckedChange = { viewModel.ldhElevatoInput.value = it },
+                            label = stringResource(R.string.label_ldh_elevated)
                         )
                     }
                 }
-                ModernCheckbox(
-                    checked = ldhElevato,
-                    onCheckedChange = { viewModel.ldhElevatoInput.value = it },
-                    label = stringResource(R.string.label_ldh_elevated)
-                )
             }
         }
 
         // Pulsante (con action)
-        Button(
-            onClick = { viewModel.calcolaStadio() },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(70.dp)
-                .shadow(
-                    12.dp,
-                    RoundedCornerShape(35.dp),
-                    ambientColor = MaterialTheme.colorScheme.primary,
-                    spotColor = MaterialTheme.colorScheme.primary
-                ),
-            shape = RoundedCornerShape(35.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-        ) {
-            Text(
-                stringResource(R.string.btn_calculate),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Black
-            )
-        }
-
-        result?.let {
-            ResultDisplay(it)
+        Column {
             Button(
-                onClick = { viewModel.salvaPaziente() },
+                onClick = { viewModel.calcolaStadio() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(60.dp)
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF351C59), // Viola leggermente più scuro della card
-                                Color(0xFF421024)  // Rosa leggermente più scuro della card
-                            )
-                        ),
-                        RoundedCornerShape(30.dp)
+                    .height(70.dp)
+                    .shadow(
+                        12.dp,
+                        RoundedCornerShape(35.dp),
+                        ambientColor = MaterialTheme.colorScheme.primary,
+                        spotColor = MaterialTheme.colorScheme.primary
                     ),
-                shape = RoundedCornerShape(30.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                contentPadding = PaddingValues(),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
+                shape = RoundedCornerShape(35.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
                 Text(
-                    stringResource(R.string.btn_save_patient),
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
+                    stringResource(R.string.btn_calculate),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Black
                 )
+            }
+
+            AnimatedVisibility(visible = result != null) {
+                result?.let {
+                    Column(
+                        modifier = Modifier.padding(top = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                    ) {
+                        ResultDisplay(it)
+                        Button(
+                            onClick = { viewModel.salvaPaziente() },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(60.dp)
+                                .background(
+                                    Brush.linearGradient(
+                                        listOf(
+                                            Color(0xFF351C59), // Viola leggermente più scuro della card
+                                            Color(0xFF421024)  // Rosa leggermente più scuro della card
+                                        )
+                                    ),
+                                    RoundedCornerShape(30.dp)
+                                ),
+                            shape = RoundedCornerShape(30.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+                            contentPadding = PaddingValues(),
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
+                            )
+                        ) {
+                            Text(
+                                stringResource(R.string.btn_save_patient),
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
             }
         }
 
