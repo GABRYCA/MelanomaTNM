@@ -36,6 +36,7 @@
     <string name="error_unexpected">Unexpected error</string>
     <string name="error_patient_name">Enter patient name and surname.</string>
     <string name="error_delete_failed">Cannot delete item</string>
+    <string name="confirm_delete_patient">Are you sure you want to delete patient %1$s %2$s and all their history?</string>
 
     <!-- Parameters -->
     <string name="title_primary_parameters">Primary Parameters (T)</string>

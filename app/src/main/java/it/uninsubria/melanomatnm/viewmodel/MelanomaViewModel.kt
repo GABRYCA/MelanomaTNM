@@ -207,7 +207,7 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    /*fun deletePatient(patient: Patient) {
+    fun deletePatient(patient: Patient) {
         viewModelScope.launch {
             try {
                 db.collection("patients").document(patient.id).delete().await()
@@ -216,11 +216,11 @@ class MelanomaViewModel(application: Application) : AndroidViewModel(application
                 if (_currentScreen.value is Screen.PatientHistory) {
                     navigateTo(Screen.PatientsList)
                 }
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 _errorMessageResId.value = R.string.error_delete_failed
             }
         }
-    }*/
+    }
 
     fun deleteRecord(patient: Patient, record: StagingRecord) {
         viewModelScope.launch {

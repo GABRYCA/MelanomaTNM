@@ -36,6 +36,7 @@
     <string name="error_unexpected">Errore imprevisto</string>
     <string name="error_patient_name">Inserire nome e cognome del paziente.</string>
     <string name="error_delete_failed">Impossibile eliminare l\'elemento</string>
+    <string name="confirm_delete_patient">Sei sicuro di voler eliminare il paziente %1$s %2$s e tutto il suo storico?</string>
 
     <!-- Parametri -->
     <string name="title_primary_parameters">Parametri Primari (T)</string>
