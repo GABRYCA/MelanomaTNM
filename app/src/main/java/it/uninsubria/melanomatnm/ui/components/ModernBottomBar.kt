@@ -126,7 +126,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                     ) {
                         Icon(
                             Icons.Default.Home,
-                            contentDescription = null,
+                            contentDescription = "Home",
                             tint = if (isHome) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(
                                 alpha = 0.4f
                             ) else MaterialTheme.colorScheme.onSurfaceVariant),
@@ -153,7 +153,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                     ) {
                         Icon(
                             Icons.Default.Group,
-                            contentDescription = null,
+                            contentDescription = "Storico",
                             tint = if (isList) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(
                                 alpha = 0.4f
                             ) else MaterialTheme.colorScheme.onSurfaceVariant),
