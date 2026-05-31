@@ -2,7 +2,6 @@ package it.uninsubria.melanomatnm.ui.components
 
 import androidx.compose.animation.core.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.unit.dp
 
 data class BlobState(
     val blob1X: Float,
