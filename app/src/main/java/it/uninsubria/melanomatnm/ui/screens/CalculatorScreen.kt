@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import it.uninsubria.melanomatnm.R
+import it.uninsubria.melanomatnm.model.ResResolver
 import it.uninsubria.melanomatnm.model.RilevazioneLinfonodi
 import it.uninsubria.melanomatnm.model.SedeMetastasi
 import it.uninsubria.melanomatnm.model.StagingResult
@@ -262,11 +263,11 @@ fun ResultDisplay(res: StagingResult) {
                 color = MaterialTheme.colorScheme.primary
             )
 
+            val stageText = res.stadioComplessivoKey?.let { stringResource(ResResolver.resolve(it)) }
+                ?: res.stadioComplessivo ?: ""
+
             Text(
-                stringResource(
-                    R.string.label_stage,
-                    res.stadioComplessivoResId?.let { stringResource(it) } ?: res.stadioComplessivo
-                    ?: ""),
+                stringResource(R.string.label_stage, stageText),
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Black,
                 color = MaterialTheme.colorScheme.onSurface
@@ -286,24 +287,27 @@ fun ResultDisplay(res: StagingResult) {
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold
                 )
-                val explanations = (res.explanationT + res.explanationN + res.explanationM)
-                if (explanations.isNotEmpty()) {
-                    explanations.forEach { msgId ->
-                        Text(
-                            stringResource(R.string.label_bullet_item, stringResource(msgId)),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                val explanationKeys =
+                    (res.explanationKeysT + res.explanationKeysN + res.explanationKeysM)
+                if (explanationKeys.isNotEmpty()) {
+                    explanationKeys.forEach { key ->
+                        val resId = ResResolver.resolve(key)
+                        if (resId != 0) {
+                            Text(
+                                stringResource(R.string.label_bullet_item, stringResource(resId)),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
 
+            val followUpText = res.followUpKey?.let { stringResource(ResResolver.resolve(it)) } ?: ""
             Text(
-                stringResource(
-                    R.string.label_follow_up,
-                    res.followUpResId?.let { stringResource(it) } ?: ""),
+                stringResource(R.string.label_follow_up, followUpText),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )

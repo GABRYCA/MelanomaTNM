@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.uninsubria.melanomatnm.R
 import it.uninsubria.melanomatnm.model.Patient
+import it.uninsubria.melanomatnm.model.ResResolver
 import it.uninsubria.melanomatnm.ui.components.GlassCard
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
 import java.text.SimpleDateFormat
@@ -60,8 +61,12 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
                     }
 
                     Column(modifier = Modifier.padding(top = 0.dp)) {
+                        val stageLabel = record.result.stadioComplessivoKey?.let { ResResolver.resolve(it) }?.let { stringResource(it) }
+                            ?: record.result.stadioComplessivo
+                            ?: stringResource(R.string.label_not_available)
+
                         Text(
-                            record.result.stadioComplessivo ?: stringResource(R.string.label_not_available),
+                            stageLabel,
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.ExtraBold,
                             color = MaterialTheme.colorScheme.onSurface

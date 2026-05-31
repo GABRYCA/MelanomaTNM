@@ -1,6 +1,5 @@
 package it.uninsubria.melanomatnm.model
 
-import androidx.annotation.StringRes
 import kotlinx.serialization.Serializable
 import java.util.Date
 
@@ -25,12 +24,23 @@ data class StagingResult(
     val categoriaN: String = "",
     val categoriaM: String = "",
     val stadioComplessivo: String? = null,
-    @StringRes val stadioComplessivoResId: Int? = null,
-    @StringRes val followUpResId: Int? = null,
-    @StringRes val explanationT: List<Int> = emptyList(),
-    @StringRes val explanationN: List<Int> = emptyList(),
-    @StringRes val explanationM: List<Int> = emptyList()
+    val stadioComplessivoKey: String? = null,
+    val followUpKey: String? = null,
+    val explanationKeysT: List<String> = emptyList(),
+    val explanationKeysN: List<String> = emptyList(),
+    val explanationKeysM: List<String> = emptyList()
 )
+
+object ResResolver {
+    fun resolve(key: String): Int {
+        return try {
+            val field = it.uninsubria.melanomatnm.R.string::class.java.getField(key)
+            field.getInt(null)
+        } catch (_: Exception) {
+            0
+        }
+    }
+}
 
 data class Patient(
     val id: String = "",

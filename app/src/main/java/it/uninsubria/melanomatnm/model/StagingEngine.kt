@@ -40,9 +40,9 @@ object StagingEngine {
             StagingRulesContainer()
         }
 
-        val explanationT = mutableListOf<Int>()
-        val explanationN = mutableListOf<Int>()
-        val explanationM = mutableListOf<Int>()
+        val explanationKeysT = mutableListOf<String>()
+        val explanationKeysN = mutableListOf<String>()
+        val explanationKeysM = mutableListOf<String>()
 
         // Variabili T, N, M
         val variables = mapOf(
@@ -57,56 +57,61 @@ object StagingEngine {
         )
 
         // Categoria T
-        val t = findMatch(container.tRules, variables) ?: "Tx"
-        getExplanationResId(container.tRules, t)?.let { explanationT.add(it) }
+        val (t, tExp) = findMatch(container.tRules, variables)
+        val finalT = t ?: "Tx"
+        tExp?.let { explanationKeysT.add(it) }
 
         // Categoria N
-        val n = findMatch(container.nRules, variables) ?: "Nx"
-        getExplanationResId(container.nRules, n)?.let { explanationN.add(it) }
+        val (n, nExp) = findMatch(container.nRules, variables)
+        val finalN = n ?: "Nx"
+        nExp?.let { explanationKeysN.add(it) }
 
         // Categoria M
-        val m = findMatch(container.mRules, variables) ?: "Mx"
-        getExplanationResId(container.mRules, m)?.let { explanationM.add(it) }
+        val (m, mExp) = findMatch(container.mRules, variables)
+        val finalMBase = m ?: "Mx"
+        mExp?.let { explanationKeysM.add(it) }
 
         // Suffisso LDH per M
         val finalM = if (input.metastasiDistanza) {
             val ldhSuffix = if (input.ldhElevato) "(1)" else "(0)"
-            if (input.ldhElevato) explanationM.add(R.string.exp_m_ldh1) else explanationM.add(R.string.exp_m_ldh0)
-            "$m$ldhSuffix"
-        } else m
+            if (input.ldhElevato) explanationKeysM.add("exp_m_ldh1") else explanationKeysM.add("exp_m_ldh0")
+            "$finalMBase$ldhSuffix"
+        } else finalMBase
 
         // Stadio Complessivo
-        val stageContext = mapOf("t" to t, "n" to n, "m" to m)
-        val stadio = findMatch(container.stageRules, stageContext) ?: "Indeterminato"
+        val stageContext = mapOf("t" to finalT, "n" to finalN, "m" to finalMBase)
+        val (stadio, _) = findMatch(container.stageRules, stageContext)
+        val finalStadio = stadio ?: "Indeterminato"
 
-        val stadioResId = if (stadio == "Indeterminato") R.string.stage_indeterminate else null
+        val stadioKey = if (finalStadio == "Indeterminato") "stage_indeterminate" else null
 
-        val followUpResId = when (stadio) {
-            "0", "IA" -> R.string.fu_annual
-            "IB", "IIA", "IIB", "IIC" -> R.string.fu_6months
-            "IIIA/B", "IIIC", "IIID" -> R.string.fu_intensive
-            "IV" -> R.string.fu_systemic
-            else -> R.string.fu_multidisciplinary
+        val followUpKey = when (finalStadio) {
+            "0", "IA" -> "fu_annual"
+            "IB", "IIA", "IIB", "IIC" -> "fu_6months"
+            "IIIA", "IIIB", "IIIC", "IIID" -> "fu_intensive"
+            "IIIA/B" -> "fu_intensive"
+            "IV" -> "fu_systemic"
+            else -> "fu_multidisciplinary"
         }
 
         return StagingResult(
-            categoriaT = t,
-            categoriaN = n,
+            categoriaT = finalT,
+            categoriaN = finalN,
             categoriaM = finalM,
-            stadioComplessivo = if (stadioResId == null) stadio else null,
-            stadioComplessivoResId = stadioResId,
-            followUpResId = followUpResId,
-            explanationT = explanationT,
-            explanationN = explanationN,
-            explanationM = explanationM
+            stadioComplessivo = if (stadioKey == null) finalStadio else null,
+            stadioComplessivoKey = stadioKey,
+            followUpKey = followUpKey,
+            explanationKeysT = explanationKeysT,
+            explanationKeysN = explanationKeysN,
+            explanationKeysM = explanationKeysM
         )
     }
 
-    private fun findMatch(rules: List<StagingRule>, variables: Map<String, Any>): String? {
+    private fun findMatch(rules: List<StagingRule>, variables: Map<String, Any>): Pair<String?, String?> {
         for (rule in rules) {
-            if (evaluate(rule.condition, variables)) return rule.result
+            if (evaluate(rule.condition, variables)) return Pair(rule.result, rule.explanation)
         }
-        return null
+        return Pair(null, null)
     }
 
     private fun evaluate(condition: String, variables: Map<String, Any>): Boolean {
@@ -121,15 +126,6 @@ object StagingEngine {
         } catch (e: Exception) {
             Log.e("StagingEngine", "Errore valutazione condizione: $condition", e)
             false
-        }
-    }
-
-    private fun getExplanationResId(rules: List<StagingRule>, result: String): Int? {
-        val key = rules.find { it.result == result }?.explanation ?: return null
-        return try {
-            R.string::class.java.getField(key).getInt(null)
-        } catch (_: Exception) {
-            null
         }
     }
 }

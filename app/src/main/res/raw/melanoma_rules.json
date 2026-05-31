@@ -17,10 +17,12 @@
     { "condition": "linfonodi == 1 && inTransit", "result": "N2c", "explanation": "exp_n_2c" },
     { "condition": "linfonodi == 1 && !inTransit && rilevazione == 'PATOLOGICA'", "result": "N1a", "explanation": "exp_n_1a" },
     { "condition": "linfonodi == 1 && !inTransit && rilevazione == 'CLINICA'", "result": "N1b", "explanation": "exp_n_1b" },
-    { "condition": "(linfonodi == 2 || linfonodi == 3) && inTransit", "result": "N3", "explanation": "exp_n_2c" },
-    { "condition": "(linfonodi == 2 || linfonodi == 3) && !inTransit && rilevazione == 'PATOLOGICA'", "result": "N2a", "explanation": "exp_n_2a" },
-    { "condition": "(linfonodi == 2 || linfonodi == 3) && !inTransit && rilevazione == 'CLINICA'", "result": "N2b", "explanation": "exp_n_2b" },
-    { "condition": "linfonodi >= 4", "result": "N3", "explanation": "exp_n_3" }
+    { "condition": "linfonodi >= 2 && linfonodi <= 3 && inTransit", "result": "N3c", "explanation": "exp_n_3c" },
+    { "condition": "linfonodi >= 2 && linfonodi <= 3 && !inTransit && rilevazione == 'PATOLOGICA'", "result": "N2a", "explanation": "exp_n_2a" },
+    { "condition": "linfonodi >= 2 && linfonodi <= 3 && !inTransit && rilevazione == 'CLINICA'", "result": "N2b", "explanation": "exp_n_2b" },
+    { "condition": "linfonodi >= 4 && inTransit", "result": "N3c", "explanation": "exp_n_3c" },
+    { "condition": "linfonodi >= 4 && !inTransit && rilevazione == 'PATOLOGICA'", "result": "N3a", "explanation": "exp_n_3a" },
+    { "condition": "linfonodi >= 4 && !inTransit && rilevazione == 'CLINICA'", "result": "N3b", "explanation": "exp_n_3b" }
   ],
   "m_rules": [
     { "condition": "!metastasiDistanza", "result": "M0", "explanation": "exp_m_0" },
@@ -31,9 +33,10 @@
   ],
   "stage_rules": [
     { "condition": "m != 'M0'", "result": "IV" },
-    { "condition": "n != 'N0' && (n == 'N3' || t.startsWith('T4'))", "result": "IIID" },
-    { "condition": "n != 'N0' && (n.startsWith('N2') || t.startsWith('T3'))", "result": "IIIC" },
-    { "condition": "n != 'N0'", "result": "IIIA/B" },
+    { "condition": "n != 'N0' && t == 'T4b' && n.startsWith('N3')", "result": "IIID" },
+    { "condition": "n != 'N0' && (t.startsWith('T4') || n.startsWith('N3') || n == 'N2c')", "result": "IIIC" },
+    { "condition": "n != 'N0' && (t.startsWith('T3') || n == 'N2b' || n == 'N1b' || n == 'N1c')", "result": "IIIB" },
+    { "condition": "n != 'N0'", "result": "IIIA" },
     { "condition": "t == 'Tis'", "result": "0" },
     { "condition": "t == 'T1a'", "result": "IA" },
     { "condition": "t == 'T1b' || t == 'T2a'", "result": "IB" },
