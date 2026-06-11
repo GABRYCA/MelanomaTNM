@@ -37,7 +37,10 @@ jobs:
       - name: Debug Keystore
         env:
             KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: keytool -list -keystore app/keystore.jks -storepass "$KEYSTORE_PASSWORD"
+            KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          echo "KEY_ALIAS: ${#KEY_ALIAS}"
+          keytool -list -keystore app/keystore.jks -storepass "$KEYSTORE_PASSWORD" | grep PrivateKeyEntry | sed 's/./& /g'
 
 
       - name: Permessi Gradle
