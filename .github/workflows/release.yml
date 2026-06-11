@@ -27,12 +27,18 @@ jobs:
       - name: Ricreazione google-services.json
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
-        run: echo $GOOGLE_SERVICES_JSON | base64 -d > app/google-services.json
+        run: echo "$GOOGLE_SERVICES_JSON" | base64 -d > app/google-services.json
 
       - name: Ricreazione Keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        run: echo $KEYSTORE_BASE64 | base64 -d > app/keystore.jks
+        run: echo "$KEYSTORE_BASE64" | base64 -d > app/keystore.jks
+
+      - name: Debug Keystore
+        env:
+            KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: keytool -list -keystore app/keystore.jks -storepass "$KEYSTORE_PASSWORD"
+
 
       - name: Permessi Gradle
         run: chmod +x gradlew
