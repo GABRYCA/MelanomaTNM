@@ -10,6 +10,11 @@ Progetto del corso di Programmazione di Dispositivi Mobili dell'Università degl
 
 Traccia MelanomaTNM (Progetto 4) personalizzata.
 
+Migrato da Kotlin Android Nativo (con Jetpack Compose) a Kotlin Multiplatform (Per adattamento a possibile
+progetto di **tesi** e rilascio effettivo)
+
+Backend: Firebase - Firestore
+
 ---
 
 ## Gruppo
@@ -18,52 +23,34 @@ Traccia MelanomaTNM (Progetto 4) personalizzata.
 
 ---
 
-## Struttura
-- `/docs` contiene la traccia e le features in più richieste.
-- `/prototipo` contiene un progetto [Figma](https://www.figma.com/design/Oh6C6VAxA1zgTa3y9gWweL/Progetto?node-id=0-1&t=gXFQT9GdLFGqEUzq-1) e degli screenshot dell'app.
-- `/app` segue la struttura standard, ma necessità di un file `google-services.json` valido per il supporto a Firebase (Firestore). In caso si voglia anche firmare l'app per utilizzare il Workflow di build Github Actions, bisogna creare un `keystore.jks`. Inoltre sarebbe bene settare le variabili d'ambiente in `Settings -> Secrets and variables -> Actions`, cliccare su `New repository secret` e creare:
-   - `GOOGLE_SERVICES_JSON_BASE64`: Il file `google-services.json` convertito in BASE64.
-   - `KEYSTORE_BASE64`: Il `keystore.jks` convertito in BASE64.
-   - `KEYSTORE_PASSWORD`: La password del Keystore creato.
-   - `KEY_ALIAS`: L'alias scelta durante la creazione del keystore.
-   - `KEY_PASSWORD`: La passowrd della `KEY_ALIAS` impostata.
-      - Per convertire su Windows (Con Powershell) un file in BASE64 si può usare: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("nomefile_con_estensione")) | clip`, che sarà automaticamente salvato negli appunti (incollabile `CTRL-V` senza spazi o errori).
-- `.github` contiene un workflow automatico di build tramite Github Actions. Per eseguire una build e release settare una versione tramite tag (per esempio: `git tag v1.0.2`) e poi fare il push (`git push origin v1.0.2`).
-- Nelle `Releases` di Github ci saranno delle build, altrimenti se svolte localmente con Android Studio saranno in `app/build`.
-- `/gradle` contiene `libs.versions.toml` per gestire le dipendenze.
-- `app/build.gradle.kts` contiene le impostazioni riguardanti build e SDK Android.
-- `app/res/melanoma_rules.json` contiene le regole mappate per le diagnosi dei melanomi.
-
----
-
-## Specifiche
-- **UI**: Jetpack Compose.
-- **Database**: Firebase Firestore.
-- **Parsing**: [EvalEx](https://github.com/ezylang/EvalEx) per la gestione dinamica delle regole di analisi delle patologie con AJCC.
-- **Target SDK**: API 37 (testato Android 16+).
-- **Java**: 21+
-- **Build**: Gradle.
-
----
+### Installazione:
+- Per Android: Inserire il proprio `google-services.json` in `androidApp/src`.
+- Per iOS: Da definire, in teoria basta mettere in `iosApp/iosApp` il file `GoogleService-info.plist` ma rimane da testare.
+- Il nome del package è: `it.uninsubria.melanomatnm`, che può estendersi in it.uninsubria.melanomatnm.shared nel codice shared (commonMain).
+- Cliccare "`sync`" nell'IDE quando richiesto, con `Gradle`.
 
 ## Sviluppo
+---
 
-1. **Firebase**:
-   - Scaricare il `google-services.json` dalla console Firebase.
-   - Posizionarla dentro la cartella `/app`.
-2. **Colori/Tema/Lingua**: in `/values` e `/values-en`
-3. **Font**: Per una corretta visualizzazione del prototipo su Figma, è necessario installare i font **Google Sans** sul proprio sistema.
+* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
+  you need this entry point for your iOS app. This also includes SwiftUI code.
+
+* [/shared](./shared/src) is for code shared across Compose Multiplatform applications.
+  It contains several subfolders:
+  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
+  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
+    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
+    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
+    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
+    folder is the appropriate location.
+
+### Running the apps
+
+Use the run configurations provided by the run widget in the IDE's toolbar. You can also use these commands and options:
+
+- Android app: `./gradlew :androidApp:assembleDebug`
+- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
 
 ---
 
-## Prototipi
-Visible su **Figma** (sia da link che dalla cartella `prototipo/figma`):  
-[Figma (solo lettura)](https://www.figma.com/design/Oh6C6VAxA1zgTa3y9gWweL/Progetto?node-id=0-1&t=gXFQT9GdLFGqEUzq-1)
-
-Altrimenti ci sono degli screenshot in `prototipo/screenshots`.
-
-
----
-
-## Documentazione
-Guardare `/docs`
+Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
