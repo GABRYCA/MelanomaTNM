@@ -18,6 +18,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -27,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import it.uninsubria.melanomatnm.model.Patient
 import it.uninsubria.melanomatnm.model.ResResolver
+import it.uninsubria.melanomatnm.model.TipoTumore
 import it.uninsubria.melanomatnm.ui.components.GlassCard
 import it.uninsubria.melanomatnm.utils.PlatformDateFormatter
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
@@ -37,7 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
 
-    val pattern = stringResource(Res.string.date_format)
+    val pattern = stringResource(Res.string.date_time_format)
 
     val dateFormatter = remember(pattern) {
         PlatformDateFormatter(pattern)
@@ -78,6 +80,22 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
                     }
 
                     Column(modifier = Modifier.padding(top = 0.dp)) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f),
+                            shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier.padding(bottom = 6.dp)
+                        ) {
+                            Text(
+                                text = if (record.input.tipoTumore == TipoTumore.MELANOMA)
+                                    stringResource(Res.string.label_melanoma)
+                                else stringResource(Res.string.label_cscc),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                fontWeight = FontWeight.ExtraBold,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+
                         val stageLabel = record.result.stadioComplessivoKey?.let { ResResolver.resolve(it) }?.let { stringResource(it) }
                             ?: record.result.stadioComplessivo
                             ?: stringResource(Res.string.label_not_available)

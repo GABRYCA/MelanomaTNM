@@ -3,6 +3,7 @@
     <string name="app_title">MelanomaTNM - Insubria P.D.M.</string>
     <string name="label_insubria">Insubria P.D.M.</string>
     <string name="date_format">dd MMM yyyy</string>
+    <string name="date_time_format">dd MMM yyyy, HH:mm:ss</string>
 
     <!-- Paziente -->
     <string name="title_calculator">Calcolatore</string>
