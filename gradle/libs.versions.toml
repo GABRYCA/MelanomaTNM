@@ -17,8 +17,8 @@ kotlinx-datetime = "0.8.0"
 compose-icons = "1.7.3"
 composeNavigationEvent = "1.1.0"
 gitlive-firebase = "2.4.0"
-firebase-bom = "34.14.0"
-kotlinx-serialization = "1.8.0"
+firebase-bom = "34.15.0"
+kotlinx-serialization = "1.11.0"
 googleServices = "4.5.0"
 
 [libraries]

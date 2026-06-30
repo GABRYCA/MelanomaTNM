@@ -123,10 +123,8 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
     val errorResId by viewModel.errorMessageResId.collectAsState()
     val successResId by viewModel.successMessageResId.collectAsState()
 
-    // Initialize the navigation event state
     val navState = rememberNavigationEventState(NavigationEventInfo.None)
 
-    // Modern back navigation handler
     NavigationBackHandler(
         state = navState,
         isBackEnabled = currentScreen !is Screen.Calculator,
@@ -284,7 +282,6 @@ fun MainContent(viewModel: MelanomaViewModel, isDark: Boolean, blobState: BlobSt
                 }
             }
 
-            // Bottom gradient backdrop
             Box(
                 modifier = Modifier
                     .fillMaxWidth()

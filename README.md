@@ -29,6 +29,9 @@ Backend: Firebase - Firestore
 - Il nome del package è: `it.uninsubria.melanomatnm`, che può estendersi in it.uninsubria.melanomatnm.shared nel codice shared (commonMain).
 - Cliccare "`sync`" nell'IDE quando richiesto, con `Gradle`.
 
+### Relases
+- `.github` contiene un workflow automatico di build tramite Github Actions. Per eseguire una build e release settare una versione tramite tag (per esempio: `git tag v1.0.2`) e poi fare il push (`git push origin v1.0.2`).
+
 ## Sviluppo
 ---
 

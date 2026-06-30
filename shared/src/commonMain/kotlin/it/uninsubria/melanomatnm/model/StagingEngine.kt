@@ -109,7 +109,7 @@ object StagingEngine {
     }
 
     /**
-     * Semplice tokenizer in-line per spezzare l'espressione in operatori e valori.
+     * Semplice dell'espressione valorie operatori.
      */
     private fun tokenize(input: String): List<String> {
         val tokens = mutableListOf<String>()
@@ -192,7 +192,7 @@ object StagingEngine {
 }
 
 /**
- * Un parser ricorsivo a discesa leggero per valutare espressioni matematiche e booleane.
+ * Parser per valutare le espressioni.
  */
 private class ExpressionEvaluator(private val tokens: List<String>, private val variables: Map<String, Any>) {
     private var index = 0

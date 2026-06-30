@@ -53,7 +53,6 @@ val DarkOnSurface = Color(0xFFF0F6FC)
 val DarkError = Color(0xFFFFB4AB)
 val DarkOnError = Color(0xFF690005)
 
-// MARK: - Material 3 Light Palette
 val LightPrimary = Color(0xFF3B1F63)
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFF0E0FF)

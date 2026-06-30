@@ -106,7 +106,6 @@ fun PatientHistoryScreen(viewModel: MelanomaViewModel, patient: Patient) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        // Format your kotlinx.datetime.Instant using the multiplatform formatter
                         dateFormatter.format(record.timestamp),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,

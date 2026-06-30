@@ -29,14 +29,14 @@ sealed class Screen {
 
 class MelanomaViewModel : ViewModel() {
 
-    // GitLive KMP Firestore entry point
+    // GitLive KMP Firestore
     private val db = Firebase.firestore
 
     // UI
     private val _currentScreen = MutableStateFlow<Screen>(Screen.Calculator)
     val currentScreen: StateFlow<Screen> = _currentScreen.asStateFlow()
 
-    // Theme Mode (Now Platform-agnostic)
+    // Theme Mode
     private val _isDarkMode = MutableStateFlow(false)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
@@ -88,15 +88,13 @@ class MelanomaViewModel : ViewModel() {
     fun fetchPatients() {
         viewModelScope.launch {
             try {
-                // get() is a suspending function; .await() is no longer needed
                 val snapshot = db.collection("patients").get()
 
-                // Safe deserialization using kotlinx-serialization
                 val patients = snapshot.documents.mapNotNull { doc ->
                     try {
                         doc.data<Patient>()
                     } catch (_: Exception) {
-                        null // Filters out documents matching legacy structure
+                        null
                     }
                 }
 
@@ -175,7 +173,6 @@ class MelanomaViewModel : ViewModel() {
 
         viewModelScope.launch {
             try {
-                // In GitLive, the future-proof DSL syntax is 'where { "field" equalTo value }'
                 val query = db.collection("patients")
                     .where { "name" equalTo name }
                     .where { "surname" equalTo surname }
@@ -200,7 +197,6 @@ class MelanomaViewModel : ViewModel() {
                     result = currentResult
                 )
 
-                // QuerySnapshot has no .isEmpty property; use `.documents.isEmpty()`
                 if (query.documents.isEmpty()) {
                     val patientId = Uuid.random().toString()
                     val newPatient = Patient(
@@ -209,7 +205,6 @@ class MelanomaViewModel : ViewModel() {
                         surname = surname,
                         history = listOf(record)
                     )
-                    // set() is a suspending function; no .await() is needed
                     db.collection("patients").document(patientId).set(newPatient)
                     _successMessageResId.value = Res.string.msg_saved_success
                 } else {
@@ -217,7 +212,6 @@ class MelanomaViewModel : ViewModel() {
                     val existingPatient = doc.data<Patient>()
                     val updatedHistory = existingPatient.history + record
 
-                    // updateFields DSL is the KMP-recommended way to apply partial updates
                     db.collection("patients").document(existingPatient.id)
                         .updateFields { "history" to updatedHistory }
 

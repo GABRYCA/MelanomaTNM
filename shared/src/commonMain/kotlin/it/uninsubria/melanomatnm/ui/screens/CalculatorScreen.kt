@@ -50,7 +50,7 @@ import it.uninsubria.melanomatnm.ui.components.ModernTextField
 import it.uninsubria.melanomatnm.ui.components.SectionHeader
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
 import melanomatnm.shared.generated.resources.*
-import org.jetbrains.compose.resources.StringResource // IMPORTANTE: Import aggiunto
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -225,8 +225,8 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                                 .background(
                                     Brush.linearGradient(
                                         listOf(
-                                            Color(0xFF351C59), // Viola leggermente più scuro della card
-                                            Color(0xFF421024)  // Rosa leggermente più scuro della card
+                                            Color(0xFF351C59),
+                                            Color(0xFF421024)
                                         )
                                     ),
                                     RoundedCornerShape(30.dp)
@@ -282,7 +282,6 @@ fun ResultDisplay(res: StagingResult) {
                 color = MaterialTheme.colorScheme.primary
             )
 
-            // FIX 1: Risolto usando safe call combinato .let per fare lo stringResource
             val stageText = res.stadioComplessivoKey?.let { key ->
                 ResResolver.resolve(key)?.let { stringResource(it) }
             } ?: res.stadioComplessivo ?: ""
@@ -313,7 +312,6 @@ fun ResultDisplay(res: StagingResult) {
                 if (explanationKeys.isNotEmpty()) {
                     explanationKeys.forEach { key ->
                         val stringRes = ResResolver.resolve(key)
-                        // FIX 2: Da `!= 0` (nativo Android) a `!= null` (Compose Multiplatform)
                         if (stringRes != null) {
                             Text(
                                 stringResource(Res.string.label_bullet_item, stringResource(stringRes)),
@@ -327,7 +325,6 @@ fun ResultDisplay(res: StagingResult) {
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
 
-            // FIX 3: Risolto usando il safe call
             val followUpText = res.followUpKey?.let { key ->
                 ResResolver.resolve(key)?.let { stringResource(it) }
             } ?: ""
@@ -341,7 +338,6 @@ fun ResultDisplay(res: StagingResult) {
     }
 }
 
-// FIX 4: Il tipo di ritorno corretto è StringResource, non Int!
 fun SedeMetastasi.toResId(): StringResource = when (this) {
     SedeMetastasi.CUTE_LONTANA -> Res.string.site_skin
     SedeMetastasi.POLMONE -> Res.string.site_lung
