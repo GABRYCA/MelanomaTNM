@@ -36,6 +36,10 @@
     <string name="error_unexpected">Errore imprevisto</string>
     <string name="error_patient_name">Inserire nome e cognome del paziente.</string>
     <string name="error_delete_failed">Impossibile eliminare l\'elemento</string>
+    <string name="error_scc_dim_numeric">Inserire un valore numerico per la dimensione massima.</string>
+    <string name="error_scc_dim_negative">La dimensione massima non può essere negativa.</string>
+    <string name="error_scc_node_dim_numeric">Inserire un valore numerico per il diametro linfonodale.</string>
+    <string name="error_scc_node_dim_negative">Il diametro linfonodale non può essere negativo.</string>
     <string name="confirm_delete_patient">Sei sicuro di voler eliminare il paziente %1$s %2$s e tutto il suo storico?</string>
 
     <!-- Parametri -->
@@ -70,6 +74,24 @@
     <string name="fu_systemic">Terapia sistemica (Immunoterapia/Target Therapy) e monitoraggio oncologico stretto.</string>
     <string name="fu_multidisciplinary">Consulto multidisciplinare necessario.</string>
     <string name="stage_indeterminate">Indeterminato</string>
+
+    <string name="label_tumor_type">Tipo di Tumore</string>
+    <string name="label_melanoma">Melanoma</string>
+    <string name="label_cscc">cSCC Testa-Collo</string>
+    <string name="label_max_dimension">Dimensione Massima (mm)</string>
+    <string name="label_deep_invasion">Invasione profonda (&gt;6mm o oltre sottocute)</string>
+    <string name="label_perineural_invasion">Invasione perineurale (calibro ≥0.1mm)</string>
+    <string name="label_minor_bone_erosion">Lieve erosione ossea (corticale)</string>
+    <string name="label_cortical_invasion">Invasione corticale macro / midollare (T4a)</string>
+    <string name="label_skull_base_invasion">Invasione base cranica o forami (T4b)</string>
+    <string name="label_nodal_diameter">Diametro linfonodo maggiore (mm)</string>
+    <string name="label_nodal_side">Lato dei Linfonodi</string>
+    <string name="label_ipsilateral">Ipsilat.</string>
+    <string name="label_bilateral_contralateral">Bilat/Controlat.</string>
+    <string name="label_extracapsular_extension">Estensione extracapsulare (ENE+)</string>
+
+    <string name="btn_home">Home</string>
+    <string name="btn_history_tab">Storico</string>
 
     <string name="site_skin">CUTE LONTANA</string>
     <string name="site_lung">POLMONE</string>
@@ -107,4 +129,25 @@
     <string name="exp_m_1d">Metastasi a distanza: SNC</string>
     <string name="exp_m_ldh0">LDH normale</string>
     <string name="exp_m_ldh1">LDH elevato</string>
+
+    <!-- (cSCC) -->
+    <string name="exp_scc_t_tis">Carcinoma in situ (es. Malattia di Bowen)</string>
+    <string name="exp_scc_t_1">Tumore &lt;= 20 mm nella sua dimensione massima</string>
+    <string name="exp_scc_t_2">Tumore &gt; 20 mm e &lt;= 40 mm nella sua dimensione massima</string>
+    <string name="exp_scc_t_3">Tumore &gt; 40 mm o con invasione profonda, perineurale o lieve erosione ossea</string>
+    <string name="exp_scc_t_4a">Invasione ossea corticale macroscopica o midollare</string>
+    <string name="exp_scc_t_4b">Invasione della base cranica o dei forami ossei</string>
+
+    <string name="exp_scc_n_0">Nessuna metastasi linfonodale regionale</string>
+    <string name="exp_scc_n_1">1 linfonodo ipsilaterale &lt;= 30 mm (senza estensione extracapsulare)</string>
+    <string name="exp_scc_n_2a">1 linfonodo ipsilaterale &gt; 30 mm ma &lt;= 60 mm (senza ENE)</string>
+    <string name="exp_scc_n_2b">Linfonodi multipli ipsilaterali &lt;= 60 mm (senza ENE)</string>
+    <string name="exp_scc_n_2c">Linfonodi bilaterali o controlaterali &lt;= 60 mm (senza ENE)</string>
+    <string name="exp_scc_n_3a">Linfonodo &gt; 60 mm (senza ENE)</string>
+    <string name="exp_scc_n_2a_ene">1 linfonodo ipsilaterale &lt;= 30 mm con ENE (estensione extracapsulare)</string>
+    <string name="exp_scc_n_3b_clin">Linfonodo con estensione extracapsulare (ENE+) rilevata clinicamente</string>
+    <string name="exp_scc_n_3b_pat">Linfonodo con estensione extracapsulare (ENE+) rilevata patologicamente</string>
+
+    <string name="exp_scc_m_0">Nessuna metastasi a distanza</string>
+    <string name="exp_scc_m_1">Presenza di metastasi a distanza</string>
 </resources>

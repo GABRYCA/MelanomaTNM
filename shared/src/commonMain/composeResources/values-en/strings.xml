@@ -36,6 +36,10 @@
     <string name="error_unexpected">Unexpected error</string>
     <string name="error_patient_name">Enter patient name and surname.</string>
     <string name="error_delete_failed">Cannot delete item</string>
+    <string name="error_scc_dim_numeric">Enter a numeric value for maximum dimension.</string>
+    <string name="error_scc_dim_negative">Maximum dimension cannot be negative.</string>
+    <string name="error_scc_node_dim_numeric">Enter a numeric value for nodal diameter.</string>
+    <string name="error_scc_node_dim_negative">Nodal diameter cannot be negative.</string>
     <string name="confirm_delete_patient">Are you sure you want to delete patient %1$s %2$s and all their history?</string>
 
     <!-- Parameters -->
@@ -70,6 +74,26 @@
     <string name="fu_systemic">Systemic therapy (Immunotherapy/Target Therapy) and close oncological monitoring.</string>
     <string name="fu_multidisciplinary">Multidisciplinary consultation required.</string>
     <string name="stage_indeterminate">Indeterminate</string>
+
+    <!-- Calculator -->
+    <string name="label_tumor_type">Tumor Type</string>
+    <string name="label_melanoma">Melanoma</string>
+    <string name="label_cscc">Head and Neck cSCC</string>
+    <string name="label_max_dimension">Maximum Dimension (mm)</string>
+    <string name="label_deep_invasion">Deep invasion (&gt;6mm or beyond subcutaneous fat)</string>
+    <string name="label_perineural_invasion">Perineural invasion (caliber ≥0.1mm)</string>
+    <string name="label_minor_bone_erosion">Minor bone erosion (cortical)</string>
+    <string name="label_cortical_invasion">Macro cortical / marrow invasion (T4a)</string>
+    <string name="label_skull_base_invasion">Skull base or foraminal invasion (T4b)</string>
+    <string name="label_nodal_diameter">Largest nodal diameter (mm)</string>
+    <string name="label_nodal_side">Nodal Side</string>
+    <string name="label_ipsilateral">Ipsilat.</string>
+    <string name="label_bilateral_contralateral">Bilat/Controlat.</string>
+    <string name="label_extracapsular_extension">Extracapsular extension (ENE+)</string>
+
+    <!-- Navigation -->
+    <string name="btn_home">Home</string>
+    <string name="btn_history_tab">History</string>
 
     <string name="site_skin">DISTANT SKIN</string>
     <string name="site_lung">LUNG</string>
@@ -107,4 +131,25 @@
     <string name="exp_m_1d">Distant metastasis: CNS</string>
     <string name="exp_m_ldh0">Normal LDH</string>
     <string name="exp_m_ldh1">Elevated LDH</string>
+
+    <!-- (cSCC) -->
+    <string name="exp_scc_t_tis">Carcinoma in situ (e.g., Bowen\'s disease)</string>
+    <string name="exp_scc_t_1">Tumor &lt;= 20 mm in greatest dimension</string>
+    <string name="exp_scc_t_2">Tumor &gt; 20 mm and &lt;= 40 mm in greatest dimension</string>
+    <string name="exp_scc_t_3">Tumor &gt; 40 mm or with deep invasion, perineural invasion, or minor bone erosion</string>
+    <string name="exp_scc_t_4a">Gross cortical bone or marrow invasion</string>
+    <string name="exp_scc_t_4b">Skull base or bone foramen invasion</string>
+
+    <string name="exp_scc_n_0">No regional lymph node metastasis</string>
+    <string name="exp_scc_n_1">Single ipsilateral lymph node &lt;= 30 mm (without ENE)</string>
+    <string name="exp_scc_n_2a">Single ipsilateral lymph node &gt; 30 mm and &lt;= 60 mm (without ENE)</string>
+    <string name="exp_scc_n_2b">Multiple ipsilateral lymph nodes &lt;= 60 mm (without ENE)</string>
+    <string name="exp_scc_n_2c">Bilateral or contralateral lymph nodes &lt;= 60 mm (without ENE)</string>
+    <string name="exp_scc_n_3a">Lymph node &gt; 60 mm (without ENE)</string>
+    <string name="exp_scc_n_2a_ene">Single ipsilateral lymph node &lt;= 30 mm with ENE (extranodal extension)</string>
+    <string name="exp_scc_n_3b_clin">Lymph node with clinical extranodal extension (clinical ENE+)</string>
+    <string name="exp_scc_n_3b_pat">Lymph node with pathological extranodal extension (pathological ENE+)</string>
+
+    <string name="exp_scc_m_0">No distant metastasis</string>
+    <string name="exp_scc_m_1">Distant metastasis present</string>
 </resources>

@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import it.uninsubria.melanomatnm.viewmodel.MelanomaViewModel
 import it.uninsubria.melanomatnm.viewmodel.Screen
+import melanomatnm.shared.generated.resources.Res
+import melanomatnm.shared.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
@@ -126,7 +129,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                     ) {
                         Icon(
                             Icons.Default.Home,
-                            contentDescription = "Home",
+                            contentDescription = stringResource(Res.string.btn_home),
                             tint = if (isHome) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(
                                 alpha = 0.4f
                             ) else MaterialTheme.colorScheme.onSurfaceVariant),
@@ -153,7 +156,7 @@ fun ModernBottomBar(viewModel: MelanomaViewModel, isDark: Boolean) {
                     ) {
                         Icon(
                             Icons.Default.Group,
-                            contentDescription = "Storico",
+                            contentDescription = stringResource(Res.string.btn_history_tab),
                             tint = if (isList) (if (isDark) Color.White else MaterialTheme.colorScheme.primary) else (if (isDark) Color.White.copy(
                                 alpha = 0.4f
                             ) else MaterialTheme.colorScheme.onSurfaceVariant),

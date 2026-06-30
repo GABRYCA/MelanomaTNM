@@ -1,6 +1,7 @@
 package it.uninsubria.melanomatnm.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,10 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import it.uninsubria.melanomatnm.model.LatoLinfonodi
 import it.uninsubria.melanomatnm.model.ResResolver
 import it.uninsubria.melanomatnm.model.RilevazioneLinfonodi
 import it.uninsubria.melanomatnm.model.SedeMetastasi
 import it.uninsubria.melanomatnm.model.StagingResult
+import it.uninsubria.melanomatnm.model.TipoTumore
 import it.uninsubria.melanomatnm.ui.components.GlassCard
 import it.uninsubria.melanomatnm.ui.components.ModernCheckbox
 import it.uninsubria.melanomatnm.ui.components.ModernChip
@@ -55,16 +58,34 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CalculatorScreen(viewModel: MelanomaViewModel) {
+    // Stati Generali
+    val tipoTumore by viewModel.tipoTumoreInput.collectAsState()
     val name by viewModel.patientName.collectAsState()
     val surname by viewModel.patientSurname.collectAsState()
+
+    // Stati Melanoma
     val breslow by viewModel.breslowInput.collectAsState()
     val ulcerazione by viewModel.ulcerazioneInput.collectAsState()
+    val inTransit by viewModel.inTransitInput.collectAsState()
+    val ldhElevato by viewModel.ldhElevatoInput.collectAsState()
+
+    // Stati cSCC
+    val dimensioneScc by viewModel.dimensioneSccInput.collectAsState()
+    val invasioneProfonda by viewModel.invasioneProfondaInput.collectAsState()
+    val invasionePerineurale by viewModel.invasionePerineuraleInput.collectAsState()
+    val erosioneOsseaLieve by viewModel.erosioneOsseaLieveInput.collectAsState()
+    val invasioneOsseaCorticale by viewModel.invasioneOsseaCorticaleInput.collectAsState()
+    val invasioneBaseCranica by viewModel.invasioneBaseCranicaInput.collectAsState()
+    val diametroLinfonodo by viewModel.diametroLinfonodoInput.collectAsState()
+    val latoLinfonodi by viewModel.latoLinfonodiInput.collectAsState()
+    val estensioneExtracapsulare by viewModel.estensioneExtracapsulareInput.collectAsState()
+
+    // Stati Condivisi N e M
     val linfonodi by viewModel.linfonodiInput.collectAsState()
     val rilevazione by viewModel.rilevazioneInput.collectAsState()
-    val inTransit by viewModel.inTransitInput.collectAsState()
     val metastasiDistanza by viewModel.metastasiDistanzaInput.collectAsState()
     val sedeMetastasi by viewModel.sedeMetastasiInput.collectAsState()
-    val ldhElevato by viewModel.ldhElevatoInput.collectAsState()
+
     val result by viewModel.stagingResult.collectAsState()
 
     Column(
@@ -74,6 +95,28 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
             .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        // Selettore Tipo di Tumore
+        GlassCard {
+            SectionHeader(Icons.Default.Info, stringResource(Res.string.label_tumor_type))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                ModernChip(
+                    selected = tipoTumore == TipoTumore.MELANOMA,
+                    onClick = { viewModel.tipoTumoreInput.value = TipoTumore.MELANOMA },
+                    label = stringResource(Res.string.label_melanoma),
+                    modifier = Modifier.weight(1f)
+                )
+                ModernChip(
+                    selected = tipoTumore == TipoTumore.SCC_TESTA_COLLO,
+                    onClick = { viewModel.tipoTumoreInput.value = TipoTumore.SCC_TESTA_COLLO },
+                    label = stringResource(Res.string.label_cscc),
+                    modifier = Modifier.weight(1.3f)
+                )
+            }
+        }
+
         // Header paziente
         GlassCard {
             SectionHeader(Icons.Default.Person, stringResource(Res.string.title_patient_info))
@@ -99,40 +142,87 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
         // Sezione T
         GlassCard {
             SectionHeader(Icons.Default.Info, stringResource(Res.string.title_primary_parameters))
-            ModernTextField(
-                value = breslow,
-                onValueChange = { viewModel.breslowInput.value = it },
-                label = stringResource(Res.string.label_breslow),
-                keyboardType = KeyboardType.Decimal
-            )
-            ModernSwitch(
-                checked = ulcerazione,
-                onCheckedChange = { viewModel.ulcerazioneInput.value = it },
-                label = stringResource(Res.string.label_ulceration)
-            )
+
+            AnimatedContent(
+                targetState = tipoTumore,
+                transitionSpec = {
+                    (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
+                            scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
+                        .togetherWith(fadeOut(animationSpec = tween(90)))
+                },
+                label = "TumorTypeT"
+            ) { targetType ->
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (targetType == TipoTumore.MELANOMA) {
+                        ModernTextField(
+                            value = breslow,
+                            onValueChange = { viewModel.breslowInput.value = it },
+                            label = stringResource(Res.string.label_breslow),
+                            keyboardType = KeyboardType.Decimal
+                        )
+                        ModernSwitch(
+                            checked = ulcerazione,
+                            onCheckedChange = { viewModel.ulcerazioneInput.value = it },
+                            label = stringResource(Res.string.label_ulceration)
+                        )
+                    } else {
+                        ModernTextField(
+                            value = dimensioneScc,
+                            onValueChange = { viewModel.dimensioneSccInput.value = it },
+                            label = stringResource(Res.string.label_max_dimension),
+                            keyboardType = KeyboardType.Decimal
+                        )
+                        ModernCheckbox(
+                            checked = invasioneProfonda,
+                            onCheckedChange = { viewModel.invasioneProfondaInput.value = it },
+                            label = stringResource(Res.string.label_deep_invasion)
+                        )
+                        ModernCheckbox(
+                            checked = invasionePerineurale,
+                            onCheckedChange = { viewModel.invasionePerineuraleInput.value = it },
+                            label = stringResource(Res.string.label_perineural_invasion)
+                        )
+                        ModernCheckbox(
+                            checked = erosioneOsseaLieve,
+                            onCheckedChange = { viewModel.erosioneOsseaLieveInput.value = it },
+                            label = stringResource(Res.string.label_minor_bone_erosion)
+                        )
+                        ModernCheckbox(
+                            checked = invasioneOsseaCorticale,
+                            onCheckedChange = { viewModel.invasioneOsseaCorticaleInput.value = it },
+                            label = stringResource(Res.string.label_cortical_invasion)
+                        )
+                        ModernCheckbox(
+                            checked = invasioneBaseCranica,
+                            onCheckedChange = { viewModel.invasioneBaseCranicaInput.value = it },
+                            label = stringResource(Res.string.label_skull_base_invasion)
+                        )
+                    }
+                }
+            }
         }
 
         // Sezione N
         GlassCard {
-            SectionHeader(
-                Icons.AutoMirrored.Filled.List,
-                stringResource(Res.string.title_nodal_parameters)
-            )
+            SectionHeader(Icons.AutoMirrored.Filled.List, stringResource(Res.string.title_nodal_parameters))
+
             ModernTextField(
                 value = linfonodi,
                 onValueChange = { viewModel.linfonodiInput.value = it },
                 label = stringResource(Res.string.label_nodes_count),
                 keyboardType = KeyboardType.Number
             )
+
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ModernChip(
                     selected = rilevazione == RilevazioneLinfonodi.PATOLOGICA,
-                    onClick = {
-                        viewModel.rilevazioneInput.value = RilevazioneLinfonodi.PATOLOGICA
-                    },
+                    onClick = { viewModel.rilevazioneInput.value = RilevazioneLinfonodi.PATOLOGICA },
                     label = stringResource(Res.string.label_pathological),
                     modifier = Modifier.weight(1f)
                 )
@@ -143,11 +233,65 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                     modifier = Modifier.weight(1f)
                 )
             }
-            ModernCheckbox(
-                checked = inTransit,
-                onCheckedChange = { viewModel.inTransitInput.value = it },
-                label = stringResource(Res.string.label_in_transit)
-            )
+
+            AnimatedContent(
+                targetState = tipoTumore,
+                transitionSpec = {
+                    (fadeIn(animationSpec = tween(220, delayMillis = 90)) +
+                            scaleIn(initialScale = 0.92f, animationSpec = tween(220, delayMillis = 90)))
+                        .togetherWith(fadeOut(animationSpec = tween(90)))
+                },
+                label = "TumorTypeN"
+            ) { targetType ->
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (targetType == TipoTumore.MELANOMA) {
+                        ModernCheckbox(
+                            checked = inTransit,
+                            onCheckedChange = { viewModel.inTransitInput.value = it },
+                            label = stringResource(Res.string.label_in_transit)
+                        )
+                    } else {
+                        ModernTextField(
+                            value = diametroLinfonodo,
+                            onValueChange = { viewModel.diametroLinfonodoInput.value = it },
+                            label = stringResource(Res.string.label_nodal_diameter),
+                            keyboardType = KeyboardType.Decimal
+                        )
+                        Text(
+                            stringResource(Res.string.label_nodal_side),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ModernChip(
+                                selected = latoLinfonodi == LatoLinfonodi.IPSILATERALE,
+                                onClick = { viewModel.latoLinfonodiInput.value = LatoLinfonodi.IPSILATERALE },
+                                label = stringResource(Res.string.label_ipsilateral),
+                                modifier = Modifier.weight(1f)
+                            )
+                            ModernChip(
+                                selected = latoLinfonodi == LatoLinfonodi.BILATERALE_CONTROLATERALE,
+                                onClick = {
+                                    viewModel.latoLinfonodiInput.value =
+                                        LatoLinfonodi.BILATERALE_CONTROLATERALE
+                                },
+                                label = stringResource(Res.string.label_bilateral_contralateral),
+                                modifier = Modifier.weight(1.5f)
+                            )
+                        }
+                        ModernCheckbox(
+                            checked = estensioneExtracapsulare,
+                            onCheckedChange = { viewModel.estensioneExtracapsulareInput.value = it },
+                            label = stringResource(Res.string.label_extracapsular_extension)
+                        )
+                    }
+                }
+            }
         }
 
         // Sezione M
@@ -160,7 +304,11 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                     label = stringResource(Res.string.label_distant_metastasis_present)
                 )
 
-                AnimatedVisibility(visible = metastasiDistanza) {
+                AnimatedVisibility(
+                    visible = metastasiDistanza && tipoTumore == TipoTumore.MELANOMA,
+                    enter = fadeIn(tween(200)) + expandVertically(tween(300)),
+                    exit = fadeOut(tween(200)) + shrinkVertically(tween(300))
+                ) {
                     Column(
                         modifier = Modifier.padding(top = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -187,7 +335,7 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
             }
         }
 
-        // Pulsante (con action)
+        // Pulsanti
         Column {
             Button(
                 onClick = { viewModel.calcolaStadio() },
@@ -210,7 +358,11 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                 )
             }
 
-            AnimatedVisibility(visible = result != null) {
+            AnimatedVisibility(
+                visible = result != null,
+                enter = fadeIn(tween(300)) + expandVertically(tween(400)) + slideInVertically(tween(400)) { it / 2 },
+                exit = fadeOut(tween(200)) + shrinkVertically(tween(300))
+            ) {
                 result?.let {
                     Column(
                         modifier = Modifier.padding(top = 20.dp),
@@ -224,20 +376,14 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                                 .height(60.dp)
                                 .background(
                                     Brush.linearGradient(
-                                        listOf(
-                                            Color(0xFF351C59),
-                                            Color(0xFF421024)
-                                        )
+                                        listOf(Color(0xFF351C59), Color(0xFF421024))
                                     ),
                                     RoundedCornerShape(30.dp)
                                 ),
                             shape = RoundedCornerShape(30.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                             contentPadding = PaddingValues(),
-                            border = BorderStroke(
-                                1.dp,
-                                MaterialTheme.colorScheme.outline.copy(alpha = 0.12f)
-                            )
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.12f))
                         ) {
                             Text(
                                 stringResource(Res.string.btn_save_patient),
@@ -249,7 +395,6 @@ fun CalculatorScreen(viewModel: MelanomaViewModel) {
                 }
             }
         }
-
         Spacer(Modifier.height(100.dp))
     }
 }
@@ -300,15 +445,13 @@ fun ResultDisplay(res: StagingResult) {
                 color = MaterialTheme.colorScheme.primary
             )
 
-            // Sezione Spiegazione
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     stringResource(Res.string.title_explanation),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Bold
                 )
-                val explanationKeys =
-                    (res.explanationKeysT + res.explanationKeysN + res.explanationKeysM)
+                val explanationKeys = (res.explanationKeysT + res.explanationKeysN + res.explanationKeysM)
                 if (explanationKeys.isNotEmpty()) {
                     explanationKeys.forEach { key ->
                         val stringRes = ResResolver.resolve(key)

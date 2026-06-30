@@ -1,0 +1,33 @@
+{
+  "t_rules": [
+    { "condition": "dimensioneScc == 0.0", "result": "Tis", "explanation": "exp_scc_t_tis" },
+    { "condition": "invasioneBaseCranica", "result": "T4b", "explanation": "exp_scc_t_4b" },
+    { "condition": "invasioneOsseaCorticale", "result": "T4a", "explanation": "exp_scc_t_4a" },
+    { "condition": "dimensioneScc > 40.0 || invasioneProfonda || invasionePerineurale || erosioneOsseaLieve", "result": "T3", "explanation": "exp_scc_t_3" },
+    { "condition": "dimensioneScc > 20.0 && dimensioneScc <= 40.0", "result": "T2", "explanation": "exp_scc_t_2" },
+    { "condition": "dimensioneScc > 0.0 && dimensioneScc <= 20.0", "result": "T1", "explanation": "exp_scc_t_1" }
+  ],
+  "n_rules": [
+    { "condition": "linfonodi == 0", "result": "N0", "explanation": "exp_scc_n_0" },
+    { "condition": "ene && rilevazione == 'CLINICA'", "result": "N3b", "explanation": "exp_scc_n_3b_clin" },
+    { "condition": "ene && rilevazione == 'PATOLOGICA' && linfonodi == 1 && latoLinfonodi == 'IPSILATERALE' && diametroLinfonodo <= 30.0", "result": "N2a", "explanation": "exp_scc_n_2a_ene" },
+    { "condition": "ene && rilevazione == 'PATOLOGICA'", "result": "N3b", "explanation": "exp_scc_n_3b_pat" },
+    { "condition": "diametroLinfonodo > 60.0", "result": "N3a", "explanation": "exp_scc_n_3a" },
+    { "condition": "latoLinfonodi == 'BILATERALE_CONTROLATERALE' && diametroLinfonodo <= 60.0", "result": "N2c", "explanation": "exp_scc_n_2c" },
+    { "condition": "linfonodi >= 2 && latoLinfonodi == 'IPSILATERALE' && diametroLinfonodo <= 60.0", "result": "N2b", "explanation": "exp_scc_n_2b" },
+    { "condition": "linfonodi == 1 && latoLinfonodi == 'IPSILATERALE' && diametroLinfonodo > 30.0 && diametroLinfonodo <= 60.0", "result": "N2a", "explanation": "exp_scc_n_2a" },
+    { "condition": "linfonodi == 1 && latoLinfonodi == 'IPSILATERALE' && diametroLinfonodo <= 30.0", "result": "N1", "explanation": "exp_scc_n_1" }
+  ],
+  "m_rules": [
+    { "condition": "!metastasiDistanza", "result": "M0", "explanation": "exp_scc_m_0" },
+    { "condition": "metastasiDistanza", "result": "M1", "explanation": "exp_scc_m_1" }
+  ],
+  "stage_rules": [
+    { "condition": "m == 'M1'", "result": "IV" },
+    { "condition": "t.startsWith('T4') || n.startsWith('N2') || n.startsWith('N3')", "result": "IV" },
+    { "condition": "t == 'T3' || n == 'N1'", "result": "III" },
+    { "condition": "t == 'T2'", "result": "II" },
+    { "condition": "t == 'T1'", "result": "I" },
+    { "condition": "t == 'Tis'", "result": "0" }
+  ]
+}

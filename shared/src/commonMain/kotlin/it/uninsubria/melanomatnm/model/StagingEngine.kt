@@ -23,6 +23,7 @@ object StagingEngine {
 
         // Variabili T, N, M
         val variables = mapOf(
+            "tipoTumore" to input.tipoTumore.name,
             "breslow" to input.breslowMm,
             "ulcerazione" to input.ulcerazione,
             "linfonodi" to input.linfonodiPositivi,
@@ -30,7 +31,18 @@ object StagingEngine {
             "metastasiDistanza" to input.metastasiDistanza,
             "rilevazione" to input.rilevazioneLinfonodale.name,
             "sede" to (input.sedeMetastasi?.name ?: ""),
-            "ldhElevato" to input.ldhElevato
+            "ldhElevato" to input.ldhElevato,
+
+            // Parametri cSCC
+            "dimensioneScc" to input.dimensioneSccMm,
+            "invasioneProfonda" to input.invasioneProfonda,
+            "invasionePerineurale" to input.invasionePerineurale,
+            "erosioneOsseaLieve" to input.erosioneOsseaLieve,
+            "invasioneOsseaCorticale" to input.invasioneOsseaCorticale,
+            "invasioneBaseCranica" to input.invasioneBaseCranica,
+            "diametroLinfonodo" to input.diametroLinfonodoMaxMm,
+            "latoLinfonodi" to input.latoLinfonodi.name,
+            "ene" to input.estensioneExtracapsulare
         )
 
         // Categoria T
@@ -49,7 +61,7 @@ object StagingEngine {
         mExp?.let { explanationKeysM.add(it) }
 
         // Suffisso LDH per M
-        val finalM = if (input.metastasiDistanza) {
+        val finalM = if (input.metastasiDistanza && input.tipoTumore == TipoTumore.MELANOMA) {
             val ldhSuffix = if (input.ldhElevato) "(1)" else "(0)"
             if (input.ldhElevato) explanationKeysM.add("exp_m_ldh1") else explanationKeysM.add("exp_m_ldh0")
             "$finalMBase$ldhSuffix"
@@ -63,9 +75,9 @@ object StagingEngine {
         val stadioKey = if (finalStadio == "Indeterminato") "stage_indeterminate" else null
 
         val followUpKey = when (finalStadio) {
-            "0", "IA" -> "fu_annual"
-            "IB", "IIA", "IIB", "IIC" -> "fu_6months"
-            "IIIA", "IIIB", "IIIC", "IIID" -> "fu_intensive"
+            "0", "IA", "I" -> "fu_annual"
+            "IB", "IIA", "IIB", "IIC", "II" -> "fu_6months"
+            "IIIA", "IIIB", "IIIC", "IIID", "III" -> "fu_intensive"
             "IIIA/B" -> "fu_intensive"
             "IV" -> "fu_systemic"
             else -> "fu_multidisciplinary"
@@ -93,7 +105,6 @@ object StagingEngine {
 
     private fun evaluate(condition: String, variables: Map<String, Any>): Boolean {
         return try {
-            // Converte le chiamate "startsWith" nel formato della nostra funzione di utilità
             val processed = condition
                 .replace(Regex("""(\w+)\.startsWith\((.*?)\)"""), "STARTS_WITH($1, $2)")
                 .replace("'", "\"")
@@ -269,19 +280,15 @@ private class ExpressionEvaluator(private val tokens: List<String>, private val 
 
         consume()
 
-        // Stringhe letterali
         if (token.startsWith("\"") && token.endsWith("\"")) {
             return token.substring(1, token.length - 1)
         }
-        // Booleani letterali
         if (token == "true") return true
         if (token == "false") return false
 
-        // Numeri letterali
         val doubleVal = token.toDoubleOrNull()
         if (doubleVal != null) return doubleVal
 
-        // Risoluzione variabili locali
         return variables[token] ?: throw Exception("Variabile sconosciuta: $token")
     }
 

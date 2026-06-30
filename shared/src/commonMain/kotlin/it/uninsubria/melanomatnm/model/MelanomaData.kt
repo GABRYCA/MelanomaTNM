@@ -8,9 +8,15 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+enum class TipoTumore { MELANOMA, SCC_TESTA_COLLO }
+enum class LatoLinfonodi { IPSILATERALE, BILATERALE_CONTROLATERALE }
+
 // AJCC 8
 @Serializable
 data class MelanomaInput(
+    val tipoTumore: TipoTumore = TipoTumore.MELANOMA,
+
+    // Campi Melanoma TNM e cSCC
     val breslowMm: Double = 0.0,
     val ulcerazione: Boolean = false,
     val linfonodiPositivi: Int = 0,
@@ -18,7 +24,20 @@ data class MelanomaInput(
     val metastasiInTransit: Boolean = false,
     val metastasiDistanza: Boolean = false,
     val sedeMetastasi: SedeMetastasi? = null,
-    val ldhElevato: Boolean = false
+    val ldhElevato: Boolean = false,
+
+    // Campi specifici cSCC (T)
+    val dimensioneSccMm: Double = 0.0,
+    val invasioneProfonda: Boolean = false,
+    val invasionePerineurale: Boolean = false,
+    val erosioneOsseaLieve: Boolean = false,
+    val invasioneOsseaCorticale: Boolean = false,
+    val invasioneBaseCranica: Boolean = false,
+
+    // Campi specifici cSCC (N)
+    val diametroLinfonodoMaxMm: Double = 0.0,
+    val latoLinfonodi: LatoLinfonodi = LatoLinfonodi.IPSILATERALE,
+    val estensioneExtracapsulare: Boolean = false
 )
 
 enum class RilevazioneLinfonodi { CLINICA, PATOLOGICA }
