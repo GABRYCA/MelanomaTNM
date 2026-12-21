@@ -15,7 +15,14 @@ Migrated from native Kotlin Android (with Jetpack Compose) to Kotlin Multiplatfo
 
 Backend: Firebase - Firestore
 
----
+## Preview
+
+<p align="center">
+    <img src="prototipo/screenshots/homepage.png" width="230" alt="Homepage" />
+    <img src="prototipo/screenshots/homepage_2.png" width="230" alt="Homepage_2" />
+    <img src="prototipo/screenshots/patients.png" width="230" alt="Patients" />
+    <img src="prototipo/screenshots/patients_diagnosis.png" width="230" alt="Patients_Diagnosis" />
+</p>
 
 ## Team
 - **Gabriele Caretti** (Student ID: 756564)
