@@ -1,38 +1,38 @@
-# MelanomaTNM - Programmazione di Dispositivi Mobili
+# MelanomaTNM - Mobile Development
 
+**English** | [Italiano](README.it.md)
 
 ![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)
 ![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=flat-square&logo=kotlin)
 ![Compose](https://img.shields.io/badge/UI-Jetpack_Compose-4285F4?style=flat-square&logo=jetpackcompose)
 ![Firebase](https://img.shields.io/badge/Backend-Firebase_Firestore-FFCA28?style=flat-square&logo=firebase)
 
-Progetto del corso di Programmazione di Dispositivi Mobili dell'Università degli Studi dell'Insubria F004 Varese 2025/2026.
+Course project for Mobile Development at Università degli Studi dell'Insubria, F004, Varese, Italy, 2025/2026.
 
-Traccia MelanomaTNM (Progetto 4) personalizzata.
+Customized MelanomaTNM project brief (Project 4).
 
-Migrato da Kotlin Android Nativo (con Jetpack Compose) a Kotlin Multiplatform (Per adattamento a possibile
-progetto di **tesi** e rilascio effettivo)
+Migrated from native Kotlin Android (with Jetpack Compose) to Kotlin Multiplatform (adapted for a potential **thesis** project and actual release).
 
 Backend: Firebase - Firestore
 
 ---
 
-## Gruppo
-- **Gabriele Caretti** (Mat. 756564)
-- **Riccardo Como** (Mat. 758697)
+## Team
+- **Gabriele Caretti** (Student ID: 756564)
+- **Riccardo Como** (Student ID: 758697)
 
 ---
 
-### Installazione:
-- Per Android: Inserire il proprio `google-services.json` in `androidApp/src`.
-- Per iOS: Da definire, in teoria basta mettere in `iosApp/iosApp` il file `GoogleService-info.plist` ma rimane da testare.
-- Il nome del package è: `it.uninsubria.melanomatnm`, che può estendersi in it.uninsubria.melanomatnm.shared nel codice shared (commonMain).
-- Cliccare "`sync`" nell'IDE quando richiesto, con `Gradle`.
+### Installation:
+- For Android: Place your `google-services.json` file in `androidApp/src`.
+- For iOS: TBD; in theory, placing `GoogleService-info.plist` in `iosApp/iosApp` should be enough, though it still needs to be tested.
+- The package name is: `it.uninsubria.melanomatnm`, which can extend to `it.uninsubria.melanomatnm.shared` in shared code (`commonMain`).
+- Click "`sync`" in the IDE when prompted by `Gradle`.
 
 ### Releases
-- `.github` contiene un workflow automatico di build tramite Github Actions. Per eseguire una build e release settare una versione tramite tag (per esempio: `git tag v1.0.2`) e poi fare il push (`git push origin v1.0.2`).
+- `.github` contains an automated build workflow powered by GitHub Actions. To trigger a build and release, set a version using a tag (for example: `git tag v1.0.2`) and push it (`git push origin v1.0.2`).
 
-## Sviluppo
+## Development
 ---
 
 * [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
