@@ -1,6 +1,6 @@
 # MelanomaTNM - Mobile Development
 
-**English*, [Italiano](README.it.md)
+**English**, [Italiano](README.it.md)
 
 ![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=flat-square&logo=android)
 ![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=flat-square&logo=kotlin)
